@@ -48,7 +48,7 @@ details.hp{background:var(--ac2);border-radius:10px;padding:8px 12px;margin-bott
 <body>
 <div id="fbgate" style="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="max-width:340px"><h1 style="margin:0 0 6px">ADBEF</h1><p class="sub" style="margin:0 0 18px">Association pour le développement et pour le bien-être de Forofogniè</p>
-<p id="fbmsg" class="msg">Chargement…</p><div id="adh" style="display:none"><input id="an" placeholder="Numéro de membre" autocomplete="off"><input id="ac" type="password" inputmode="numeric" placeholder="Code secret" style="margin:8px 0"><button id="ago" style="width:100%;padding:14px">Se connecter</button><p class="sub">Responsables :</p></div><button id="fbbtn" style="display:none;width:100%;padding:14px;font-size:1.05rem">Se connecter avec Google</button></div></div>
+<p id="fbmsg" class="msg">Chargement…</p><div id="adh" style="display:none"><input id="an" placeholder="Numéro d’ordre d’adhérent" autocomplete="off"><input id="ac" type="password" inputmode="numeric" placeholder="Code d’entrée (6 chiffres)" style="margin:8px 0"><button id="ago" style="width:100%;padding:14px">Se connecter</button><p class="sub">Responsables :</p></div><button id="fbbtn" style="display:none;width:100%;padding:14px;font-size:1.05rem">Se connecter avec Google</button></div></div>
 <script>window.__fbReady=new Promise(function(r){window.__fbResolve=r});window.claude={use:function(n){return window.__fbReady.then(function(){return window.__fbUse(n)})}};</script>
 <main>
 <div class="hd"><svg viewBox="0 0 200 200" role="img" aria-label="Logo ADBEF"><defs><path id="ptop" d="M20 100 A80 80 0 0 1 180 100"/><path id="pbot" d="M9 100 A91 91 0 0 0 191 100"/><path id="pin" d="M54 100 A46 46 0 0 1 146 100"/></defs>
@@ -126,8 +126,8 @@ list.forEach(function(m){var p=el('option','',m.num+' · '+m.nom+' '+m.prenom);p
 function yearBlock(id,m){var yr=S.yr||today().slice(0,4),w=el('div'),all=live('in').filter(function(o){return o.member===id}),h=el('div','bar');
 h.appendChild(btn('◀','g',function(){S.yr=String(+yr-1);render()}));h.appendChild(el('b','',' '+yr+' '));h.appendChild(btn('▶','g',function(){S.yr=String(+yr+1);render()}));w.appendChild(h);
 var MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],rows=[];
-for(var i=1;i<=12;i++){var k='M:'+yr+'-'+String(i).padStart(2,'0'),pd=sum(all.filter(function(o){return o.ref===k})),du=Number(m.mensuel)||0;var cell=el('span');all.filter(function(o){return o.ref===k}).map(function(o){return o.date}).sort().forEach(function(d){var s=el('div');s.style.whiteSpace='nowrap';s.appendChild(datePill(d));var ht=hostText(d);if(ht)s.appendChild(document.createTextNode(' '+ht));cell.appendChild(s)});rows.push([MN[i-1],nb(du),nb(pd),(du>0&&pd>=du)?'✔ Payé':pd>0?'Partiel':(du?'À payer':'—'),cell])}
-w.appendChild(el('h2','','Cotisation mensuelle '+yr));w.appendChild(tbl(['Mois','Dû (GNF)','Payé (GNF)','Statut','Date de versement · réunion chez'],rows,[1,2]));
+for(var i=1;i<=12;i++){var k='M:'+yr+'-'+String(i).padStart(2,'0'),pd=sum(all.filter(function(o){return o.ref===k})),du=Number(m.mensuel)||0;var cell=el('span'),cell2=el('span');all.filter(function(o){return o.ref===k}).map(function(o){return o.date}).sort().forEach(function(d){var s=el('div');s.style.whiteSpace='nowrap';s.appendChild(datePill(d));cell.appendChild(s);var ht=hostText(d),s2=el('div');s2.style.whiteSpace='nowrap';if(ht){s2.appendChild(datePill(d));s2.appendChild(document.createTextNode(' '+ht))}else s2.textContent='—';cell2.appendChild(s2)});rows.push([MN[i-1],nb(du),nb(pd),(du>0&&pd>=du)?'✔ Payé':pd>0?'Partiel':(du?'À payer':'—'),cell,cell2])}
+w.appendChild(el('h2','','Cotisation mensuelle '+yr));w.appendChild(tbl(['Mois','Dû (GNF)','Payé (GNF)','Statut','Date de versement','Réunion chez'],rows,[1,2]));
 var ar=all.filter(function(o){return o.ref==='A:'+yr}).sort(function(a,b){return a.date<b.date?-1:1}),ap=sum(ar),ad=Number(m.annuel||S.cfg.annuel)||0;
 w.appendChild(el('h2','','Cotisation annuelle '+yr));w.appendChild(el('p','msg','Dû : '+money(ad)+' · payé : '+money(ap)+' · reste : '+money(Math.max(ad-ap,0))+' · '+ar.length+' tranche(s)'));
 if(ar.length)w.appendChild(tbl(['Tranche','Date','Montant'],ar.map(function(o,i){return [String(i+1),o.date,money(o.amount)]}),[2]));
@@ -433,10 +433,16 @@ async function member(u){
  const acc=await getDoc(doc(db,'comptes',u.uid));if(!acc.exists()){await signOut(auth);msg.textContent='Cet accès n’est plus valable. Voyez le secrétaire général.';return}
  const p=panel(),mid=acc.data().member;gate.style.display='none';
  const out=()=>{h('button','Se déconnecter',p).onclick=()=>signOut(auth).then(()=>location.reload())};
- if(acc.data().change){h('h2','Choisissez votre code secret',p);const a=h('input',null,p),b=h('input',null,p),m=h('p','6 chiffres au moins. Ne le donnez à personne.',p);
-  for(const i of [a,b]){i.type='password';i.inputMode='numeric';i.style.marginBottom='8px'}a.placeholder='Nouveau code';b.placeholder='Répétez le code';
-  h('button','Enregistrer',p).onclick=async()=>{if(!/^\d{6,}$/.test(a.value)||a.value!==b.value){m.textContent='Les deux codes doivent être identiques : 6 chiffres au moins.';return}
-   try{await updatePassword(u,a.value);await setDoc(doc(db,'comptes',u.uid),{member:mid,change:false});location.reload()}catch(e){m.textContent='Impossible. Déconnectez-vous puis reconnectez-vous.'}};out();return}
+ const key='adbef_m4_'+u.uid,mark=async c=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid+c)))).join('.');
+ await new Promise(ok=>{const saved=localStorage.getItem(key);let n=0;
+  const t=h('h2',saved?'Votre code secret (4 chiffres)':'Créez votre code secret (4 chiffres)',p),x=h('input',null,p),y=saved?null:h('input',null,p),m=h('p',saved?'':'Ne le donnez à personne.',p);
+  for(const i of [x,y])if(i){i.type='password';i.inputMode='numeric';i.maxLength=4;i.style.marginBottom='8px'}
+  x.placeholder='Code à 4 chiffres';if(y)y.placeholder='Répétez le code';
+  const go=h('button',saved?'Ouvrir':'Enregistrer',p),f=h('button','Code oublié',p);f.style.marginLeft='8px';
+  const reset=()=>{localStorage.removeItem(key);signOut(auth).then(()=>location.reload())};f.onclick=reset;
+  go.onclick=async()=>{if(!/^\d{4}$/.test(x.value)||(y&&x.value!==y.value)){m.textContent=y?'Écrivez deux fois les mêmes 4 chiffres.':'4 chiffres.';return}
+   const v=await mark(x.value);if(saved&&v!==saved){if(++n>=5)return reset();m.textContent='Code incorrect.';x.value='';return}
+   if(!saved)localStorage.setItem(key,v);p.replaceChildren();ok()}});
  try{const me=(await getDoc(doc(db,'members',mid))).data()||{},cs=await getDoc(doc(db,'public','caisse'));
   const l=(await getDocs(query(collection(db,'ledger'),where('member','==',mid)))).docs;
   const v=await Promise.all(l.map(d=>getDoc(doc(db,'voids',d.id))));
