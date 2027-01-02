@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ADBEF – Gestion de l’association</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1d3fbf">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#16213a;--mu:#5b6684;--ac:#1d3fbf;--ac2:#e6ecfb;--bd:#d6dcec;--dg:#c8102e;--rd:#d71f3a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1424;--card:#172038;--tx:#eaf0ff;--mu:#9aa7c7;--ac:#6f8cff;--ac2:#1d2a52;--bd:#2a3760;--dg:#ff6b81;--rd:#ff6b81}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1424;--card:#172038;--tx:#eaf0ff;--mu:#9aa7c7;--ac:#6f8cff;--ac2:#1d2a52;--bd:#2a3760;--dg:#ff6b81;--rd:#ff6b81}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px;border-top:5px solid var(--rd)}
+h1{font-size:1.3rem;margin:0}h2{font-size:1rem;margin:0 0 8px;color:var(--ac)}
+.sub{color:var(--mu);font-size:.82rem;margin:2px 0 12px;text-align:center}.hd{display:flex;justify-content:center;margin:4px 0}.hd svg{width:170px;height:170px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:nowrap}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat,.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.card{padding:12px;margin-bottom:12px}
+.stat b{display:block;font-size:.95rem;color:var(--ac)}.stat span{font-size:.75rem;color:var(--mu)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+label{font-size:.75rem;color:var(--mu);display:block}
+button{font:inherit;border:0;border-radius:8px;padding:9px 13px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:var(--ac2);color:var(--ac)}button.d{background:transparent;color:var(--dg);padding:6px 8px}
+.bar{display:flex;gap:8px;margin-top:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border:1px solid var(--bd);white-space:nowrap}th{background:var(--ac2)}.nm{min-width:170px}td,th{vertical-align:top}tr:nth-child(even) td{background:rgba(127,127,127,.07)}
+th{font-size:.72rem;color:var(--mu);text-transform:uppercase}
+.n{text-align:right}tr.s2 td{color:var(--mu);font-size:.82rem}tr.vd td{text-decoration:line-through;color:var(--mu)}
+.msg{color:var(--mu);font-size:.88rem;padding:6px 0}.er{color:var(--dg)}
+details.hp{background:var(--ac2);border-radius:10px;padding:8px 12px;margin-bottom:12px}details.hp summary{font-weight:700;color:var(--ac);cursor:pointer}details.hp p{margin:6px 0;font-size:.9rem}
+.pin{max-width:300px;margin:20px auto;text-align:center}
+.dots{font-size:2rem;letter-spacing:.4em;height:48px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{font-size:1.4rem;padding:11px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.pad button.ok{background:var(--ac);color:#fff}.pad button.x{color:var(--dg)}
+</style>
+</head>
+<body>
+<div id="fbgate" style="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
+<div style="max-width:340px"><h1 style="margin:0 0 6px">ADBEF</h1><p class="sub" style="margin:0 0 18px">Association pour le développement et pour le bien-être de Forofogniè</p>
+<p id="fbmsg" class="msg">Chargement…</p><div id="adh" style="display:none"><input id="an" placeholder="Numéro d’ordre d’adhérent" autocomplete="off"><input id="ac" type="password" inputmode="numeric" placeholder="Code d’entrée (6 chiffres)" style="margin:8px 0"><button id="ago" style="width:100%;padding:14px">Se connecter</button><p class="sub">Responsables :</p></div><button id="fbbtn" style="display:none;width:100%;padding:14px;font-size:1.05rem">Se connecter avec Google</button></div></div>
+<script>window.__fbReady=new Promise(function(r){window.__fbResolve=r});window.claude={use:function(n){return window.__fbReady.then(function(){return window.__fbUse(n)})}};</script>
+<main>
+<div class="hd"><svg viewBox="0 0 200 200" role="img" aria-label="Logo ADBEF"><defs><path id="ptop" d="M20 100 A80 80 0 0 1 180 100"/><path id="pbot" d="M9 100 A91 91 0 0 0 191 100"/><path id="pin" d="M54 100 A46 46 0 0 1 146 100"/></defs>
+<circle cx="100" cy="100" r="98" fill="var(--card)" stroke="var(--rd)" stroke-width="4"/><circle cx="100" cy="100" r="72" fill="none" stroke="var(--ac)" stroke-width="3"/>
+<g font-family="system-ui,Arial,sans-serif" font-weight="800" text-anchor="middle">
+<text font-size="10.8" letter-spacing=".3"><textPath href="#ptop" startOffset="50%"><tspan fill="var(--rd)">ASSOCIATION POUR LE </tspan><tspan fill="var(--ac)">DÉVELOPPEMENT</tspan></textPath></text>
+<text font-size="11.4" letter-spacing=".4"><textPath href="#pbot" startOffset="50%"><tspan fill="var(--ac)">ET POUR LE </tspan><tspan fill="var(--rd)">BIEN-ÊTRE DE FOROFOGNIÈ</tspan></textPath></text>
+<text font-size="23" letter-spacing="3" fill="var(--rd)"><textPath href="#pin" startOffset="50%">ADBEF</textPath></text></g>
+<polygon transform="translate(14 100) scale(1.25)" fill="var(--rd)" points="0,-6 1.8,-2.5 5.7,-1.9 2.9,0.9 3.5,4.9 0,3 -3.5,4.9 -2.9,0.9 -5.7,-1.9 -1.8,-2.5"/>
+<polygon transform="translate(186 100) scale(1.25)" fill="var(--ac)" points="0,-6 1.8,-2.5 5.7,-1.9 2.9,0.9 3.5,4.9 0,3 -3.5,4.9 -2.9,0.9 -5.7,-1.9 -1.8,-2.5"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="37" y="94" width="19" height="36" rx="4" fill="var(--ac)" transform="rotate(-10 46 112)"/><rect x="144" y="94" width="19" height="36" rx="4" fill="var(--ac)" transform="rotate(10 153 112)"/>
+<path d="M56 100 L72 94 Q86 90 98 94 L112 100 Q118 104 114 110 L104 114 L88 124 Q80 128 70 126 L56 124 Z" fill="var(--card)" stroke="var(--ac)" stroke-width="3"/>
+<path d="M144 100 L128 94 Q116 91 106 96 L90 106 Q86 112 92 116 L104 120 Q110 128 120 126 L144 124 Z" fill="var(--card)" stroke="var(--ac)" stroke-width="3"/>
+<path d="M98 112 q5 5 11 1 M101 118 q5 5 11 0 M106 123 q4 3 9 -1 M76 100 q12 -6 28 2" fill="none" stroke="var(--ac)" stroke-width="2.6"/></g></svg></div>
+<p class="sub">Association pour le développement et pour le bien-être de Forofogniè</p>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+</main>
+<script>
+(function(){
+var S={m:[],c:{},l:[],vd:{},au:[],me:null,admin:false,owner:false,cfg:{},vi:[],cs:[],ru:[],rl:[],hp:{},tab:'home',pick:null,col:{},uid:null,name:'',ok:false,err:'',arm:null,cx:null,unl:false,vr:''};
+var G={buf:'',first:null,mode:'',msg:'',fail:0,forgot:false};
+var money=function(v){return (Number(v)||0).toLocaleString('fr-FR')+' GNF'};var nb=function(v){return (Number(v)||0).toLocaleString('fr-FR')};
+var $=function(i){return document.getElementById(i)};
+function warn(m){S.err=m;var e=$('wb');if(e){e.textContent=m;window.scrollTo(0,0)}else render()}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+var LS={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},d:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function live(t){return S.l.filter(function(x){return x.type===t&&!S.vd[x.id]})}
+var sum=function(a){return a.reduce(function(s,x){return s+(Number(x.amount)||0)},0)};
+var TL={in:'Cotisation',out:'Dépense',loan:'Crédit accordé',rep:'Remboursement',don:'Apport au compte',soc:'Cas social'};function pos(t){return t==='in'||t==='rep'||t==='don'}
+function hb(o){var b=[o.prev,o.type,o.member,o.date,o.amount,o.note,o.ts,o.by].join('|');if(o.who||o.due||o.ref||o.sig||o.ext)b+='|'+(o.who||'')+'|'+(o.due||'')+'|'+(o.ref||'');if(o.sig)b+='|'+o.sig;if(o.ext)b+='|'+o.ext;return b}
+function enLettres(n){n=Math.floor(Math.abs(Number(n)||0));if(!n)return 'zéro';
+var U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'],D=['','','vingt','trente','quarante','cinquante','soixante'];
+function b(x){if(x<17)return U[x];if(x<20)return 'dix-'+U[x-10];if(x<70){var d=Math.floor(x/10),u=x%10;return D[d]+(u===1?' et un':u?'-'+U[u]:'')}if(x<80)return 'soixante'+(x===71?' et onze':'-'+b(x-60));if(x===80)return 'quatre-vingts';return 'quatre-vingt-'+b(x-80)}
+function c(x){var h=Math.floor(x/100),r=x%100,s='';if(h>1)s=U[h]+' cent'+(r?'':'s');else if(h===1)s='cent';if(r)s+=(s?' ':'')+b(r);return s}
+var m=Math.floor(n/1e6),t=Math.floor(n%1e6/1000),r=n%1000,p=[];
+if(m)p.push((m===1?'un':c(m))+' million'+(m>1?'s':''));if(t)p.push(t===1?'mille':c(t).replace(/(cents|vingts)$/,function(s){return s.slice(0,-1)})+' mille');if(r)p.push(c(r));return p.join(' ')}
+function sigImg(x){if(!x.sig||x.sig.indexOf('data:image/png;base64,')!==0)return '';var i=new Image();i.src=x.sig;i.alt='signature';i.style.cssText='height:34px;background:#fff;border-radius:4px';return i}
+function sigPad(){var w=el('div'),cv=el('canvas');cv.width=300;cv.height=90;cv.style.cssText='width:100%;max-width:340px;height:90px;border:1px dashed var(--bd);border-radius:8px;background:#fff;touch-action:none';
+var cx=cv.getContext('2d'),dr=false,has=false;cx.lineWidth=2.2;cx.lineCap='round';cx.strokeStyle='#1d3fbf';
+function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+cv.onpointerdown=function(e){dr=true;has=true;var p=pt(e);cx.beginPath();cx.moveTo(p[0],p[1]);cv.setPointerCapture(e.pointerId);e.preventDefault()};
+cv.onpointermove=function(e){if(!dr)return;var p=pt(e);cx.lineTo(p[0],p[1]);cx.stroke()};cv.onpointerup=function(){dr=false};
+w.appendChild(el('label','','Signature (au doigt)'));w.appendChild(cv);w.appendChild(bar(btn('Effacer la signature','g',function(){cx.clearRect(0,0,300,90);has=false})));
+S.pad={get:function(){return has?cv.toDataURL('image/png'):''}};return w}
+function who(x){return x.who||(x.member?mname(x.member):'')}
+var PROF=['Apprenant de métier', 'Apprenti(e)', 'Maçon', 'Menuisier', 'Ébéniste', 'Ferrailleur', 'Plombier', 'Électricien', 'Électricien auto', 'Électrotechnicien', 'Mécanicien auto', 'Mécanicien (général)', 'Soudeur', 'Peintre en bâtiment', 'Carreleur', 'Charpentier', 'Couvreur', 'Tapissier', 'Couturier(ère)', 'Styliste', 'Cordonnier', 'Forgeron', 'Vitrier', 'Serrurier', 'Frigoriste (climatisation)', 'Tôlier-carrossier', 'Vulcanisateur', 'Réparateur de téléphones', 'Réparateur radio-TV', 'Coiffeur(se)', 'Esthéticien(ne)', 'Boulanger', 'Pâtissier', 'Cuisinier(ère)', 'Restaurateur', 'Boucher', 'Poissonnier', 'Teinturier', 'Bijoutier', 'Orfèvre', 'Photographe', 'Cameraman', 'Imprimeur', 'Sérigraphe', 'Graphiste', 'Manœuvre', 'Ouvrier', 'Docker', 'Agent d’entretien', 'Gardien', 'Veilleur', 'Domestique', 'Commerçant(e)', 'Vendeur(se)', 'Grossiste', 'Boutiquier', 'Importateur-exportateur', 'Transitaire', 'Courtier', 'Agent immobilier', 'Gérant', 'Entrepreneur', 'Opérateur économique', 'Chauffeur', 'Chauffeur de camion', 'Taxi-moto', 'Pilote', 'Agriculteur', 'Éleveur', 'Pêcheur', 'Planteur', 'Maraîcher', 'Apiculteur', 'Agronome', 'Vétérinaire', 'Médecin', 'Docteur', 'Chirurgien', 'Dentiste', 'Pharmacien(ne)', 'Infirmier(ère)', 'Sage-femme', 'Aide-soignant(e)', 'Technicien de laboratoire', 'Kinésithérapeute', 'Radiologue', 'Psychologue', 'Nutritionniste', 'Ambulancier', 'Secouriste', 'Élève', 'Étudiant(e)', 'Stagiaire', 'Diplômé(e) sans emploi', 'Enseignant(e)', 'Instituteur(trice)', 'Professeur', 'Directeur d’école', 'Éducateur(trice)', 'Formateur(trice)', 'Chercheur', 'Bibliothécaire', 'Juriste', 'Avocat(e)', 'Magistrat', 'Juge', 'Procureur', 'Notaire', 'Huissier de justice', 'Greffier', 'Fonctionnaire', 'Administrateur civil', 'Comptable', 'Économiste', 'Banquier', 'Agent de banque', 'Assureur', 'Inspecteur des impôts', 'Douanier', 'Secrétaire', 'Assistant(e) administratif(ve)', 'Gestionnaire', 'Auditeur', 'Statisticien', 'Cadre', 'Militaire', 'Gendarme', 'Policier', 'Pompier', 'Agent de sécurité', 'Ingénieur', 'Ingénieur génie civil', 'Ingénieur des mines', 'Ingénieur agronome', 'Informaticien', 'Développeur', 'Technicien', 'Technicien supérieur', 'Géologue', 'Géomètre', 'Topographe', 'Architecte', 'Dessinateur', 'Mineur', 'Chef de chantier', 'Conducteur de travaux', 'Journaliste', 'Communicant', 'Chargé de communication', 'Animateur radio', 'Présentateur', 'Réalisateur', 'Musicien', 'Chanteur', 'Artiste', 'Peintre (artiste)', 'Sculpteur', 'Écrivain', 'Traducteur', 'Interprète', 'Comédien', 'Danseur', 'Imam', 'Pasteur', 'Prêtre', 'Catéchiste', 'Travailleur social', 'Agent d’ONG', 'Humanitaire', 'Élu local', 'Chef de quartier', 'Chef de village', 'Maire', 'Conseiller', 'Hôtelier', 'Guide touristique', 'Agent de voyage', 'Ménagère', 'Retraité', 'Sans emploi'].sort(function(a,b){return a.localeCompare(b,'fr')});PROF.push('Autre');
+var MEN=[10000,15000,20000,25000,30000,35000,40000,45000,50000],ANN=[100000,150000,200000,250000,300000,350000,400000,450000,500000];
+function sl(l,i,o,cur,f){var d=el('div');d.appendChild(el('label','',l));var s=el('select');s.id=i;var z=el('option','','— choisir —');z.value='';s.appendChild(z);var a=o.slice();if(cur&&a.map(String).indexOf(String(cur))<0)a.push(cur);a.forEach(function(x){var p=el('option','',f?f(x):x);p.value=x;if(String(x)===String(cur))p.selected=true;s.appendChild(p)});d.appendChild(s);return d}
+function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+var NMRE=/^(Nom|Prénom|Donateur|Personne|Bénéficiaire|Emprunteur|Adhérent)/i;
+function tbl(hd,rows,nc){var w=el('div','scroll'),t=el('table'),h=el('tr');hd.forEach(function(x,i){h.appendChild(el('th',(nc.indexOf(i)>-1?'n':'')+(NMRE.test(String(x))?' nm':''),x))});t.appendChild(h);
+rows.forEach(function(r){var tr=el('tr',r.cls||'');if(r.k)tr.dataset.k=r.k;r.forEach(function(x,i){var td=el('td',(nc.indexOf(i)>-1?'n':'')+(NMRE.test(String(hd[i]))?' nm':''));if(x&&x.nodeType)td.appendChild(x);else td.textContent=x;tr.appendChild(td)});t.appendChild(tr)});w.appendChild(t);return w}
+function today(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function mname(id){var m=S.m.filter(function(x){return x.id===id})[0];return m?m.nom+' '+m.prenom:'(inconnu)'}
+function fld(l,i,t,v){var d=el('div');d.appendChild(el('label','',l));var x=el('input');x.id=i;if(t)x.type=t;if(v)x.value=v;if(t==='number')x.inputMode='numeric';if(/^(mv|ev|lbv|lgv|adv|rl)$/.test(i)){x.setAttribute('list','villes');x.placeholder='Choisir ou écrire';x.autocomplete='off'}d.appendChild(x);return d}
+function val(i){return $(i).value.trim()}
+function gid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function btn(t,c,f){var b=el('button',c,t);b.onclick=f;return b}
+function bar(){var b=el('div','bar');Array.prototype.slice.call(arguments).forEach(function(x){b.appendChild(x)});return b}
+async function put(c,id,d,quiet){try{await S.col[c].doc(id).set(d);return true}catch(e){if(!quiet){S.err='Action refusée : réservée aux administrateurs.';render()}return false}}
+function audit(a,d){put('audit',gid(),{at:Date.now(),by:S.name||'?',action:a,detail:d},true)}
+function cmp(a,b){return (a.ts-b.ts)||(a.id<b.id?-1:1)}
+async function addEntry(type,d){var L=S.l.slice().sort(cmp),prev=L.length?L[L.length-1].hash:'0',ts=Date.now();
+var o={type:type,member:d.member||'',date:d.date,amount:d.amount,note:d.note||'',ts:ts,by:S.name||'?',prev:prev,who:d.who||'',due:d.due||'',ref:d.ref||'',sig:d.sig||'',ext:d.ext||''};
+o.hash=await sha(hb(o));
+var nid=gid();if(await put('ledger',nid,o)){S.err='';audit(TL[type],money(d.amount)+' le '+d.date+(d.member||d.who?' – '+(d.who||mname(d.member)):'')+(d.note?' – '+d.note:''));return nid}return ''}
+async function verify(){var L=S.l.slice().sort(cmp),prev='0',bad=0;
+for(var i=0;i<L.length;i++){var o=L[i],h=await sha(hb(o));if(o.prev!==prev||h!==o.hash)bad++;prev=o.hash}
+S.vr=bad?('⚠ '+bad+' opération(s) modifiée(s) ou supprimée(s) après saisie. Prévenez la présidence.'):('✔ Historique intact : '+L.length+' opération(s) vérifiée(s).');render()}
+function sel(id,list,cur,fn){var s=el('select');s.id=id;var o=el('option','','— choisir —');o.value='';s.appendChild(o);
+list.forEach(function(m){var p=el('option','',m.num+' · '+m.nom+' '+m.prenom);p.value=m.id;if(m.id===cur)p.selected=true;s.appendChild(p)});if(fn)s.onchange=function(){fn(s.value)};return s}
+function yearBlock(id,m){var yr=S.yr||today().slice(0,4),w=el('div'),all=live('in').filter(function(o){return o.member===id}),h=el('div','bar');
+h.appendChild(btn('◀','g',function(){S.yr=String(+yr-1);render()}));h.appendChild(el('b','',' '+yr+' '));h.appendChild(btn('▶','g',function(){S.yr=String(+yr+1);render()}));w.appendChild(h);
+var MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],rows=[];
+for(var i=1;i<=12;i++){var k='M:'+yr+'-'+String(i).padStart(2,'0'),pd=sum(all.filter(function(o){return o.ref===k})),du=Number(m.mensuel)||0;var cell=el('span'),cell2=el('span');all.filter(function(o){return o.ref===k}).map(function(o){return o.date}).sort().forEach(function(d){var s=el('div');s.style.whiteSpace='nowrap';s.appendChild(datePill(d));cell.appendChild(s);var ht=hostText(d),s2=el('div');s2.style.whiteSpace='nowrap';if(ht){s2.appendChild(datePill(d));s2.appendChild(document.createTextNode(' '+ht))}else s2.textContent='—';cell2.appendChild(s2)});rows.push([MN[i-1],nb(du),nb(pd),(du>0&&pd>=du)?'✔ Payé':pd>0?'Partiel':(du?'À payer':'—'),cell,cell2])}
+w.appendChild(el('h2','','Cotisation mensuelle '+yr));w.appendChild(tbl(['Mois','Dû (GNF)','Payé (GNF)','Statut','Date de versement','Réunion chez'],rows,[1,2]));
+var ar=all.filter(function(o){return o.ref==='A:'+yr}).sort(function(a,b){return a.date<b.date?-1:1}),ap=sum(ar),ad=Number(m.annuel||S.cfg.annuel)||0;
+w.appendChild(el('h2','','Cotisation annuelle '+yr));w.appendChild(el('p','msg','Dû : '+money(ad)+' · payé : '+money(ap)+' · reste : '+money(Math.max(ad-ap,0))+' · '+ar.length+' tranche(s)'));
+if(ar.length)w.appendChild(tbl(['Tranche','Date','Montant'],ar.map(function(o,i){return [String(i+1),o.date,money(o.amount)]}),[2]));
+w.appendChild(loanBlock(id));w.appendChild(socBlock(id));return w}
+function memberCard(id){var c=el('div','card'),m=S.m.filter(function(x){return x.id===id})[0];
+if(!m){c.appendChild(el('p','msg','Membre introuvable.'));return c}
+var ps=live('in').filter(function(x){return x.member===id}).sort(function(a,b){return a.date<b.date?-1:1});
+c.appendChild(el('h2','',m.nom+' '+m.prenom+' (n° '+m.num+')'));
+c.appendChild(el('p','msg','Statut : '+(m.statut||'Actif')+' · À payer : '+money(m.mensuel)+' par mois et '+money(m.annuel||S.cfg.annuel)+' par an'+' · Total versé : '+money(sum(ps))+(ps.length?' · Premier versement : '+ps[0].date+' · Dernier : '+ps[ps.length-1].date:'')));
+c.appendChild(yearBlock(id,m));var asc=ps.slice().sort(function(a,b){return a.date<b.date?-1:1}),isM=function(x){return x.ref&&x.ref.indexOf('M:')===0},isA=function(x){return x.ref&&x.ref.indexOf('A:')===0},MM=asc.filter(isM),AA=asc.filter(isA),OO=asc.filter(function(x){return !isM(x)&&!isA(x)});
+c.appendChild(el('h2','','Mes cotisations mensuelles'));
+if(MM.length)c.appendChild(tbl(['Date','Mois concerné','Réunion chez','Montant','En lettres','Signature'],MM.map(function(x){return [datePill(x.date),x.ref.slice(2),hostText(x.date),amtCell(x),enLettres(x.amount)+' francs',sigImg(x)]}),[3]));else c.appendChild(el('p','msg','Aucune cotisation mensuelle enregistrée.'));
+c.appendChild(el('h2','','Mes cotisations annuelles (par tranche)'));
+if(AA.length)c.appendChild(tbl(['Tranche','Date','Année','Montant','En lettres','Signature'],AA.map(function(x,i){return [String(i+1),datePill(x.date),x.ref.slice(2),amtCell(x),enLettres(x.amount)+' francs',sigImg(x)]}),[3]));else c.appendChild(el('p','msg','Aucune cotisation annuelle enregistrée.'));
+if(OO.length){c.appendChild(el('h2','','Autres versements'));c.appendChild(tbl(['Date','Montant','En lettres','Note','Signature'],OO.map(function(x){return [datePill(x.date),amtCell(x),enLettres(x.amount)+' francs',x.note||'',sigImg(x)]}),[1]))}c.appendChild(corrBlock(id));
+return c}
+function home(v){var ti=sum(live('in')),to=sum(live('out')),g=el('div','stats');
+[['Cotisations reçues',ti],['Dépenses',to],['Crédits en cours',sum(live('loan'))-sum(live('rep'))],['Apports au compte',sum(live('don'))],['Cas sociaux (hors caisse)',sum(live('soc'))],['Caisse actuelle',ti-to-sum(live('loan'))+sum(live('rep'))+sum(live('don'))]].forEach(function(a){var s=el('div','stat');s.appendChild(el('b','',money(a[1])));s.appendChild(el('span','',a[0]));g.appendChild(s)});v.appendChild(g);
+if(S.owner){var c=el('div','card');c.appendChild(el('h2','','Page d’un membre'));c.appendChild(sel('vsel',S.m,S.pick,function(x){S.pick=x||null;render()}));v.appendChild(c);if(S.pick)v.appendChild(memberCard(S.pick))}
+else if(S.me)v.appendChild(memberCard(S.me));
+else{var k=el('div','card');k.appendChild(el('h2','','Quel membre êtes-vous ?'));k.appendChild(sel('csel',S.m,null));
+k.appendChild(fld('Votre code personnel (remis par le secrétaire général)','cp','tel'));k.appendChild(bar(btn('C’est moi','',async function(){var x=val('csel'),m=S.m.filter(function(o){return o.id===x})[0];if(!m||!S.uid)return;var dg=val('cp').replace(/\D/g,'');if(!m.codeh){warn('Aucun code n’a encore été créé pour vous. Contactez un administrateur.');return}if(!dg||(await sha('adbef|c|'+dg))!==m.codeh){warn('Code incorrect pour ce nom.');return}S.err='';try{await S.col.links.doc(S.uid).set({member:x});render()}catch(e){}})));v.appendChild(k)}}
+function band(k,g,lab){var b=el('div');b.style.cssText='display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;background:var(--ac);color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:800';
+var lb=String(lab||k),a=el('span','',lb.charAt(0).toUpperCase()+lb.slice(1));a.style.cssText='font-size:1.05rem';b.appendChild(a);
+[['Entrées',g.i],['Sorties',g.o],['Solde',g.i-g.o]].forEach(function(z){var s=el('span','',z[0]+' : '+money(z[1]));s.style.fontSize='.85rem';b.appendChild(s)});return b}
+function period(v,len,detail){var g={};
+S.l.forEach(function(x){if(x.type==='soc')return;var k=x.date.slice(0,len),vo=!!S.vd[x.id];g[k]=g[k]||{i:0,o:0,it:[]};
+if(!vo){if(pos(x.type))g[k].i+=+x.amount;else g[k].o+=+x.amount}
+g[k].it.push({vo:vo,t:TL[x.type],n:who(x),note:x.note||'',a:(pos(x.type)?1:-1)*x.amount})});
+var ks=Object.keys(g).sort().reverse();
+if(!ks.length){var e0=el('div','card');e0.appendChild(el('p','msg','Aucune transaction.'));v.appendChild(e0)}
+ks.forEach(function(k){var c=el('div','card');c.appendChild(band(k,g[k],len===10?longDate(k):k));
+if(detail&&g[k].it.length)c.appendChild(tbl(['Opération','Nom','Note','Montant'],g[k].it.map(function(z){var q=[z.t,z.n,z.note,money(z.a)];if(z.vo)q.cls='vd';return q}),[3]));v.appendChild(c)})}
+function saisie(v){
+if(S.cx){var x=S.l.filter(function(o){return o.id===S.cx})[0],z=el('div','card');z.appendChild(el('h2','','Modifier une opération'));
+if(x){z.appendChild(el('p','msg',TL[x.type]+' · '+(who(x)||x.note||'')+' · '+money(x.amount)+' · '+x.date+'. Seule la valeur changée est barrée : elle reste visible avec le motif.'));
+z.appendChild(fld('Montant (GNF)','nv','number',String(x.amount)));
+if(x.member){var dm=el('div');dm.appendChild(el('label','','Nom de l’adhérent'));dm.appendChild(sel('nm',S.m,x.member));z.appendChild(dm)}}
+z.appendChild(fld('Motif de la modification (obligatoire)','vr'));var sp=sigPad(),gs=S.pad.get;z.appendChild(sp);
+z.appendChild(bar(btn('Enregistrer la modification','',async function(){var r=val('vr'),nv=Number(val('nv'))||0,nm=x&&x.member?val('nm'):'',sgn=gs();
+if(!x)return;if(!r){warn('Le motif est obligatoire.');return}
+var cm=nv>0&&nv!==Number(x.amount),cn=!!x.member&&!!nm&&nm!==x.member;
+if(!cm&&!cn){warn('Changez le montant ou le nom avant d’enregistrer.');return}
+if((x.type==='in'||x.type==='soc'||x.type==='don')&&!sgn){warn('Signez dans le cadre pour valider la modification.');return}
+if(x.type==='loan'&&live('rep').some(function(o){return o.ref===x.id})){warn('Ce crédit a des remboursements : annulez d’abord ces remboursements.');return}
+var ch={amount:cm,member:cn};
+if(await put('voids',x.id,{reason:r,by:S.name||'?',at:Date.now(),chg:ch})){audit('Modification',TL[x.type]+' : '+(cm?money(x.amount)+' → '+money(nv):'')+(cn?' nom '+mname(x.member)+' → '+mname(nm):'')+' – '+r);
+var nid=await addEntry(x.type,{member:cn?nm:x.member,who:x.who,due:x.due,ref:x.ref,ext:x.ext,date:x.date,amount:cm?nv:x.amount,note:x.note,sig:sgn});if(nid)await put('voids',x.id,{reason:r,by:S.name||'?',at:Date.now(),chg:ch,repl:nid},true)}S.cx=null;render()}),
+btn('Annuler toute l’opération','d',async function(){var r=val('vr');if(!x)return;if(!r){warn('Le motif est obligatoire.');return}if(x.type==='loan'&&live('rep').some(function(o){return o.ref===x.id})){warn('Ce crédit a des remboursements : annulez d’abord ces remboursements.');return}
+if(await put('voids',x.id,{reason:r,by:S.name||'?',at:Date.now()}))audit('Annulation',money(x.amount)+' ('+x.date+') – '+r);S.cx=null;render()}),
+btn('Retour','g',function(){S.cx=null;render()})));v.appendChild(z)}
+var a=el('div','card');a.appendChild(el('h2','','Enregistrer une cotisation'));
+var r=el('div','row'),d=el('div');d.appendChild(el('label','','Membre'));d.appendChild(sel('pm',S.m.filter(function(m){return m.statut!=='Retiré'}),null));r.appendChild(d);
+var td2=el('div');td2.appendChild(el('label','','Type de cotisation'));var ty=el('select');ty.id='pt';[['M','Mensuelle'],['A','Annuelle (par tranche)'],['','Autre']].forEach(function(o){var p=el('option','',o[1]);p.value=o[0];ty.appendChild(p)});td2.appendChild(ty);r.appendChild(td2);
+r.appendChild(fld('Mois concerné (si mensuelle)','pmo','month',today().slice(0,7)));r.appendChild(fld('Année (si annuelle)','pyr','number',today().slice(0,4)));r.appendChild(fld('Date du paiement','pd','date',today()));r.appendChild(fld('Montant (GNF)','pa','number'));r.appendChild(fld('Note','pn'));var pl=el('p','msg','');r.querySelector('#pa').oninput=function(){var n=Number(this.value);pl.textContent=n>0?'En lettres : '+enLettres(n)+' francs guinéens':''};a.appendChild(r);a.appendChild(pl);a.appendChild(sigPad());
+a.appendChild(bar(btn('Enregistrer','',function(){var m=val('pm'),am=Number(val('pa'));if(!m||!(am>0)||!val('pd')){warn('Membre, date et montant obligatoires.');return}var t=val('pt');var sg=S.pad?S.pad.get():'';if(!sg){warn('Signez dans le cadre avant d’enregistrer.');return}if(t==='M'&&!val('pmo')){warn('Choisissez le mois concerné.');return}addEntry('in',{member:m,date:val('pd'),amount:am,note:val('pn'),sig:sg,ref:t==='M'?'M:'+val('pmo'):t==='A'?'A:'+val('pyr'):''})})));v.appendChild(a);
+var sc=el('div','card');sc.appendChild(el('h2','','Cotisation annuelle'));sc.appendChild(fld('Montant annuel dû par adhérent (GNF)','sa','number',String(S.cfg.annuel||'')));sc.appendChild(bar(btn('Enregistrer','g',async function(){var n=Number(val('sa'));if(!(n>=0))return;try{await S.col.settings.doc('cfg').set(Object.assign({},S.cfg,{annuel:n}));audit('Cotisation annuelle fixée',money(n))}catch(e){S.err='Refusé.';render()}})));sc.appendChild(el('label','','Trésorier (adhérent)'));sc.appendChild(sel('tsel',S.m,S.cfg.tresorier||null));sc.appendChild(bar(btn('Désigner le trésorier','g',async function(){try{await S.col.settings.doc('cfg').set(Object.assign({},S.cfg,{tresorier:val('tsel')}));audit('Trésorier désigné',mname(val('tsel')))}catch(e){S.err='Refusé.';render()}})));v.appendChild(sc);
+var e=el('div','card');e.appendChild(el('h2','','Enregistrer une dépense'));var r2=el('div','row');
+r2.appendChild(fld('Date','ed','date',today()));r2.appendChild(fld('Montant (GNF)','ea','number'));r2.appendChild(fld('Motif','em'));e.appendChild(r2);
+e.appendChild(bar(btn('Enregistrer','',function(){var am=Number(val('ea'));if(!(am>0)||!val('ed')){warn('Date et montant obligatoires.');return}addEntry('out',{date:val('ed'),amount:am,note:val('em')})})));v.appendChild(e);
+var L=S.l.slice().sort(cmp).reverse().slice(0,25),h=el('div','card');h.appendChild(el('h2','','Dernières opérations'));
+if(!L.length)h.appendChild(el('p','msg','Aucune opération.'));
+else h.appendChild(tbl(['Date','Opération','Donateur / personne','Bénéficiaire','Montant',''],L.map(function(x){var vo=S.vd[x.id],k=x.type==='soc'?S.cs.filter(function(c){return 'S:'+c.id===x.ref})[0]:null,b=vo?el('span','msg','modifiée'):btn('Modifier','g',function(){S.cx=x.id;S.err='';render();window.scrollTo(0,0)});var q=[x.date,k?'Cas social – '+(k.motif||k.titre):TL[x.type],x.type==='out'?(x.note||''):nameCell(x),k?(k.ben?mname(k.ben):(k.nom||'—')):'',vo?el('s','',money(x.amount)):amtCell(x),b];if(vo)q.cls='vd';return q}),[4]));v.appendChild(h)}
+function nextNum(){var mx=0;S.m.forEach(function(m){var n=parseInt(m.num,10);if(n>mx)mx=n});return String(mx+1).padStart(3,'0')}
+function gcode(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
+async function newCode(id){var m=S.m.filter(function(o){return o.id===id})[0];if(!m)return;var c=gcode(),n=Object.assign({},m);delete n.id;n.codeh=await sha('adbef|c|'+c);
+if(await put('members',id,n)){await put('contacts',id,Object.assign({},S.c[id]||{},{code:c}));audit('Code personnel créé',m.nom+' '+m.prenom)}}
+async function th(t){var d=String(t||'').replace(/\D/g,'').slice(-9);return d?await sha('adbef|'+d):''}
+function rolesCard(v){if(!S.owner||!S.col.roles)return;var c=el('div','card');c.appendChild(el('h2','','Administrateurs de l’application'));
+c.appendChild(el('p','msg','Écrivez l’adresse Gmail de chaque administrateur (président, vice-président, secrétaire à la présidence, conseiller…). Ils pourront ajouter des adhérents, voir l’annuaire et signer les crédits. Ils ne peuvent enregistrer aucun montant.'));
+var r=el('div','row');r.appendChild(fld('Adresse Gmail','rem','email'));c.appendChild(r);
+c.appendChild(bar(btn('Donner le droit administrateur','',async function(){var e=val('rem').toLowerCase();if(!e||e.indexOf('@')<1){warn('Adresse e-mail invalide.');return}try{await S.col.roles.doc(e).set({role:'admin'});audit('Administrateur ajouté',e);S.info='✔ '+e+' est maintenant administrateur.'}catch(x){warn('Action refusée.');return}render()})));
+if(S.rl.length)c.appendChild(tbl(['Adresse Gmail','Droit',''],S.rl.map(function(x){var b=x.role==='owner'?'':btn('Retirer','d',function(){S.col.roles.doc(x.id).delete().then(function(){audit('Administrateur retiré',x.id)})});return [x.id,x.role==='owner'?'Propriétaire (secrétaire général)':'Administrateur',b]}),[]));
+v.appendChild(c)}
+function importCard(v){var c=el('div','card');c.appendChild(el('h2','','Importer les anciennes données'));c.appendChild(el('p','msg','À faire une seule fois : choisissez le fichier adbef-donnees.json pour reprendre tout ce qui avait été enregistré dans la première version.'));
+var f=el('input');f.type='file';f.accept='.json,application/json';c.appendChild(f);var m=el('p','msg',S.imp||'');m.id='impm';c.appendChild(m);var say=function(s){S.imp=s;var e=$('impm');if(e)e.textContent=s};
+f.onchange=function(){if(!f.files[0])return;var r=new FileReader();r.onload=async function(){var d;try{d=JSON.parse(r.result)}catch(e){say('Fichier illisible.');return}var n=0,er=0;
+for(var col of ['members','contacts','ledger','voids','cases','reunions','settings','visas','audit']){var o=d[col]||{};for(var id in o){try{await S.col[col].doc(id).set(o[id]);n++;say('Importé : '+n+' enregistrements…')}catch(e){er++}}}
+say('Terminé : '+n+' enregistrements importés'+(er?' ; '+er+' refusés (déjà présents ?)':'')+'.')};r.readAsText(f.files[0])};v.appendChild(c)}
+function annuaire(v){
+if(S.ed){var em=S.m.filter(function(o){return o.id===S.ed})[0],ec=S.c[S.ed]||{};if(em){var pe=el('div','card');pe.appendChild(el('h2','','Modifier '+em.nom+' '+em.prenom));var er=el('div','row');er.appendChild(fld('Nom','en','',em.nom));er.appendChild(fld('Prénom','ep','',em.prenom));er.appendChild(fld('Téléphone','et','tel',ec.tel||''));er.appendChild(fld('Fonction dans l’association','ef','',ec.fonction||''));er.appendChild(sl('Profession (vie courante)','epr',PROF,ec.profession||''));er.appendChild(fld('Ville ou sous-préfecture','ev','',ec.ville||''));er.appendChild(fld('Numéro','enm','',em.num));er.appendChild(sl('Cotisation mensuelle (GNF)','emm',MEN,em.mensuel||'',money));er.appendChild(sl('Cotisation annuelle (GNF)','ema',ANN,em.annuel||'',money));pe.appendChild(er);
+pe.appendChild(bar(btn('Enregistrer','',async function(){var n=Object.assign({},em);delete n.id;n.nom=val('en').toUpperCase();n.prenom=val('ep');n.num=val('enm')||em.num;n.mensuel=Number(val('emm'))||0;n.annuel=Number(val('ema'))||0;var nc=Object.assign({},ec,{tel:val('et'),fonction:val('ef'),profession:val('epr'),ville:val('ev')});if(await put('members',em.id,n)){await put('contacts',em.id,nc);audit('Fiche modifiée',n.nom+' '+n.prenom);S.ed=null;S.info='✔ Fiche mise à jour.';render()}}),btn('Fermer','g',function(){S.ed=null;render()})));v.appendChild(pe)}}
+var a=el('div','card');a.appendChild(el('h2','','Ajouter un adhérent'));var r=el('div','row');
+r.appendChild(fld('Numéro (vide = automatique)','mn'));r.appendChild(fld('Nom','mo'));r.appendChild(fld('Prénom','mp'));r.appendChild(fld('Téléphone','mt','tel'));r.appendChild(fld('Fonction dans l’association (vide = Membre)','mf'));r.appendChild(sl('Cotisation mensuelle (GNF)','mm',MEN,'',money));r.appendChild(sl('Cotisation annuelle (GNF)','ma',ANN,'',money));r.appendChild(sl('Profession (vie courante)','mpr',PROF,''));r.appendChild(fld('Ville ou sous-préfecture','mv'));a.appendChild(r);
+a.appendChild(bar(btn('Ajouter','',async function(){if(!val('mo')){warn('Le nom est obligatoire.');return}var id=gid(),nm=val('mn')||nextNum(),F={mo:val('mo').toUpperCase(),mp:val('mp'),mm:Number(val('mm'))||0,ma:Number(val('ma'))||0,mt:val('mt'),mf:val('mf')||'Membre',pr:val('mpr'),vi:val('mv')},cd=gcode();
+if(await put('members',id,{num:nm,nom:F.mo,prenom:F.mp,mensuel:F.mm,annuel:F.ma,statut:'Actif',codeh:await sha('adbef|c|'+cd)})){await put('contacts',id,{tel:F.mt,fonction:F.mf,code:cd,profession:F.pr,ville:F.vi});audit('Adhérent ajouté',F.mo+' '+F.mp);S.info='✔ '+F.mo+' '+F.mp+' est enregistré(e). Son code personnel : '+cd;render()}})));v.appendChild(a);
+var im=el('div','card');im.appendChild(el('h2','','Importer plusieurs adhérents'));im.appendChild(el('p','msg','Une ligne par adhérent : numéro ; nom ; prénom ; téléphone ; fonction ; mensuel ; profession ; ville. Vous pouvez copier-coller depuis Excel.'));
+var ta=el('textarea');ta.id='imp';ta.rows=6;ta.style.cssText='width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit';im.appendChild(ta);
+im.appendChild(bar(btn('Importer','',async function(){var ls=ta.value.split('\n').map(function(s){return s.trim()}).filter(Boolean),n=0;
+for(var i=0;i<ls.length;i++){var p=ls[i].split(/;|\t/).map(function(s){return s.trim()});if(p.length<2||!p[0]||!p[1])continue;var id=gid();
+if(await put('members',id,{num:p[0],nom:p[1].toUpperCase(),prenom:p[2]||'',mensuel:Number(p[5])||0,statut:'Actif',codeh:await sha('adbef|c|'+(S.cd=gcode()))})){await put('contacts',id,{tel:p[3]||'',fonction:p[4]||'Membre',code:S.cd,profession:p[6]||'',ville:p[7]||''});n++}}
+audit('Import',n+' adhérents');S.err=n+' adhérent(s) importé(s).';render()})));v.appendChild(im);
+var c=el('div','card');c.appendChild(el('h2','','Adhérents ('+S.m.length+')'));var qi=el('input');qi.placeholder='Chercher : nom, profession, ville…';qi.value=S.qa||'';qi.oninput=function(){var t=nz(qi.value).trim();Array.prototype.forEach.call(c.querySelectorAll('tr[data-k]'),function(tr){tr.style.display=(!t||tr.dataset.k.indexOf(t)>-1)?'':'none'})};c.appendChild(qi);
+c.appendChild(tbl(['N°','Nom','Prénom','Fonction (association)','Profession (vie courante)','Ville','À payer par mois (GNF)','À payer par an (GNF)','Téléphone','Code','Statut',''],S.m.filter(function(m){var q=(S.qa||'').toLowerCase(),ct=S.c[m.id]||{};return !q||(m.nom+' '+m.prenom+' '+(ct.fonction||'')+' '+(ct.profession||'')+' '+(ct.ville||'')).toLowerCase().indexOf(q)>-1}).map(function(m){var ct=S.c[m.id]||{},s=el('select');['Actif','Suspendu','Retiré'].forEach(function(o){var p=el('option','',o);p.value=o;if((m.statut||'Actif')===o)p.selected=true;s.appendChild(p)});
+s.onchange=function(){var n=Object.assign({},m);delete n.id;n.statut=s.value;put('members',m.id,n).then(function(){audit('Statut modifié',m.nom+' → '+s.value)})};var g=el('span');g.appendChild(btn(ct.code?'Changer':'Créer','g',function(){newCode(m.id)}));g.appendChild(btn('Modifier','d',function(){S.ed=m.id;render();window.scrollTo(0,0)}));var q=[m.num,m.nom,m.prenom,ct.fonction||'',ct.profession||'',ct.ville||'',m.mensuel?nb(m.mensuel):'—',(m.annuel||S.cfg.annuel)?nb(m.annuel||S.cfg.annuel):'—',ct.tel||'',ct.code||'—',s,g];q.k=nz(m.num+' '+m.nom+' '+m.prenom+' '+(ct.fonction||'')+' '+(ct.profession||'')+' '+(ct.ville||'')+' '+(ct.tel||'')+' '+(ct.code||''));return q}),[])); v.appendChild(c);
+v.appendChild(el('p','msg','Un adhérent « retiré » reste dans l’historique : ses versements passés ne sont jamais effacés.'));rolesCard(v)}
+async function exportCsv(){var d=await claude.use('downloads');if(!d){S.vr='Export indisponible sur cet appareil.';render();return}
+var rows=[['Date','Type','Personne','Montant GNF','Échéance','Note','Enregistré par','Statut','Motif annulation','Sceau']].concat(S.l.slice().sort(cmp).map(function(x){var v=S.vd[x.id];return [x.date,TL[x.type],who(x),x.amount,x.due||'',x.note||'',x.by,v?'ANNULÉ':'Valide',v?v.reason:'',x.hash]}));
+var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
+try{await d.save({filename:'ADBEF-historique-'+today()+'.csv',data:csv})}catch(e){S.vr='Export annulé ou refusé.';render()}}
+function auditTab(v){if(S.owner&&window.__fbSignOut)importCard(v);var c=el('div','card');c.appendChild(el('h2','','Intégrité de l’historique'));c.appendChild(el('p','msg','Chaque opération est scellée à la précédente. Toute modification faite après coup est détectée.'));
+c.appendChild(bar(btn('Vérifier maintenant','',verify),btn('Exporter l’historique (CSV)','g',exportCsv)));if(S.vr)c.appendChild(el('p','msg',S.vr));v.appendChild(c);
+var h=el('div','card');h.appendChild(el('h2','','Journal des actions'));var A=S.au.slice().sort(function(a,b){return b.at-a.at}).slice(0,60);
+if(A.length)h.appendChild(tbl(['Date','Par','Action','Détail','Motif'],A.map(function(x){var d=String(x.detail||''),m='';if(x.action==='Annulation'||x.action==='Modification'){var k=d.indexOf(' – ');if(k>-1){m=d.slice(k+3);d=d.slice(0,k)}}var w=function(s){var e=el('span','',s);e.style.cssText='white-space:normal;display:block;min-width:'+(s&&s.length>40?'230px':'120px');return e};return [new Date(x.at).toLocaleString('fr-FR'),x.by,x.action,w(d),w(m)]}),[])); else h.appendChild(el('p','msg','Aucune action.'));v.appendChild(h)}
+function aide(v){var bc=el('div','card');bc.appendChild(el('h2','','Empreinte ou visage'));
+if(!bioOK())bc.appendChild(el('p','msg','Non disponible sur cet appareil ou ce navigateur. Utilisez le code secret.'));
+else if(LS.g('adbef_bio')){bc.appendChild(el('p','msg','Activé : vous pouvez ouvrir l’application avec votre empreinte ou votre visage. Le code secret reste toujours possible.'));bc.appendChild(bar(btn('Désactiver','g',function(){LS.d('adbef_bio');render()})))}
+else{bc.appendChild(el('p','msg','Ouvrez l’application avec votre doigt ou votre visage, au lieu de taper le code.'));bc.appendChild(bar(btn('Activer','',async function(){if(await bioOn())render();else warn('Impossible de l’activer ici (raison : '+(G.bioErr||'?')+'). Continuez avec le code secret.')})))}
+bc.appendChild(el('p','msg','Astuce : si l’empreinte ne marche pas ici, vous pouvez verrouiller l’application ou son icône avec le verrouillage d’applications de votre téléphone.'));if(window.__fbSignOut)bc.appendChild(bar(btn('Se déconnecter du compte Google','g',function(){window.__fbSignOut()})));v.appendChild(bc);var c=el('div','card');c.appendChild(el('h2','','Installer sur le téléphone'));
+['Première fois : 1) ouvrez le lien de l’application reçu par WhatsApp. 2) Touchez « Se connecter avec Google ». 3) Créez votre code secret de 4 chiffres. 4) Choisissez votre nom et tapez le code personnel de 6 chiffres remis par le secrétaire général.','Android : ouvrez le lien dans Chrome, touchez ⋮ puis « Ajouter à l’écran d’accueil ».','iPhone : ouvrez le lien dans Safari, touchez Partager puis « Sur l’écran d’accueil ».','Les fois suivantes : touchez l’icône et tapez seulement vos 4 chiffres.','Sans connexion, vous pouvez ouvrir l’application et lire les dernières données reçues. L’enregistrement se fait dès que la connexion revient.','Code secret oublié : touchez « Code secret oublié » sur l’écran du code.'].forEach(function(t){c.appendChild(el('p','msg',t))});v.appendChild(c);
+var d=el('div','card');d.appendChild(el('h2','','À propos'));d.appendChild(el('p','msg','Application conçue par Daniel KPOGHOMOU, communicant, secrétaire général et chargé de l’information de l’ADBEF. Téléphone : 628 91 38 56.'));v.appendChild(d)}
+function stampImg(){var s='<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="52" fill="none" stroke="#d71f3a" stroke-width="3"/><circle cx="55" cy="55" r="44" fill="none" stroke="#1d3fbf" stroke-width="1.5"/><g font-family="Arial" font-weight="700" text-anchor="middle"><text x="55" y="38" font-size="9" fill="#1d3fbf">ASSOCIATION</text><text x="55" y="62" font-size="24" font-weight="800" fill="#d71f3a">ADBEF</text><text x="55" y="80" font-size="10" fill="#1d3fbf">LE PRÉSIDENT</text></g></svg>';var i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);i.alt='tampon';i.style.cssText='height:70px;transform:rotate(-8deg)';return i}
+var ROLES=['Secrétaire général','Trésorier','Vice-président','Président','Président (signé par le secrétaire général)'];
+function ext(x){try{return x.ext?JSON.parse(x.ext):{}}catch(e){return {}}}
+function pers(mid,e,nm){var ct=mid?(S.c[mid]||{}):{},n=mid?mname(mid):((e&&e.nom)||nm||''),f=mid?(ct.fonction||'Membre'):'non adhérent',p=mid?ct.profession:(e&&e.prof),vl=mid?ct.ville:(e&&e.ville),t=mid?ct.tel:(e&&e.tel);return n+' — '+f+(p?' — '+p:'')+(vl?' — '+vl:'')+(t?' — tél. '+t:'')}
+function borr(x){return pers(x.member,ext(x).b,x.who)}
+function gar(x){var g=x.ref&&x.ref.indexOf('G:')===0?x.ref.slice(2):'',e=ext(x).g;if(!g&&!(e&&e.nom))return 'aucun';return pers(g,e)}
+function txt(s){var p=el('span','',s);p.style.cssText='white-space:normal;display:block;min-width:250px';return p}
+function garText(x){return gar(x)}
+function visas(v){
+if(S.sg){var x=S.l.filter(function(o){return o.id===S.sg})[0];if(x){var z=el('div','card');z.appendChild(el('h2','','Signer le crédit de '+who(x)));
+var d=el('div');d.appendChild(el('label','','Votre rôle'));var rs=el('select');rs.id='vrole';ROLES.forEach(function(r){var p=el('option','',r);p.value=r;rs.appendChild(p)});d.appendChild(rs);z.appendChild(d);
+z.appendChild(fld('Votre nom','vnom','',S.name||''));
+var sd=el('div');var ck=el('input');ck.type='checkbox';ck.id='vst';ck.style.width='auto';sd.appendChild(ck);sd.appendChild(el('span','msg',' Apposer le tampon (président, ou secrétaire général en son absence)'));z.appendChild(sd);z.appendChild(sigPad());
+z.appendChild(bar(btn('Valider ma signature','',async function(){var role=val('vrole'),id=x.id+'_'+role.replace(/[^A-Za-z]/g,''),sg=S.pad.get();
+if(!sg){warn('Signez d’abord dans le cadre.');return}
+if(S.vi.filter(function(o){return o.id===id}).length){warn('Ce rôle a déjà signé ce crédit.');return}
+if(await put('visas',id,{loan:x.id,role:role,name:val('vnom'),sig:sg,stamp:$('vst').checked&&role.indexOf('Président')===0,at:Date.now()})){audit('Crédit signé',role+' – '+who(x));S.sg=null;render()}}),btn('Retour','g',function(){S.sg=null;render()})));v.appendChild(z)}}
+var L=live('loan').sort(function(a,b){return a.date<b.date?1:-1});if(!L.length){var e0=el('div','card');e0.appendChild(el('p','msg','Aucun crédit à signer.'));v.appendChild(e0)}
+L.forEach(function(x){var c=el('div','card');c.appendChild(el('h2','','Crédit – '+who(x)+' – '+money(x.amount)));c.appendChild(el('p','msg','Emprunteur : '+borr(x)));c.appendChild(el('p','msg','Date : '+x.date+' · Remboursement prévu : '+(x.due||'—')+' · Garant : '+garText(x)));
+var sg=S.vi.filter(function(o){return o.loan===x.id});
+if(sg.length)c.appendChild(tbl(['Rôle','Nom','Date','Signature','Tampon'],sg.map(function(o){return [o.role,o.name,new Date(o.at).toLocaleDateString('fr-FR'),sigImg(o),o.stamp?stampImg():'']}),[]));else c.appendChild(el('p','msg','Aucune signature pour le moment.'));
+c.appendChild(bar(btn('Signer ce crédit','',function(){S.sg=x.id;S.err='';render();window.scrollTo(0,0)})));v.appendChild(c)})}
+function apports(v){var tot=sum(live('don')),g=el('div','stats'),s=el('div','stat');s.appendChild(el('b','',money(tot)));s.appendChild(el('span','','Total des apports ajoutés à la caisse'));g.appendChild(s);v.appendChild(g);
+if(S.owner){var a=el('div','card');a.appendChild(el('h2','','Enregistrer un apport au compte'));var r=el('div','row');r.appendChild(fld('Date','ad','date',today()));r.appendChild(fld('Montant (GNF)','aa','number'));r.appendChild(fld('Motif (obligatoire)','am'));r.appendChild(fld('Donateur (nom)','adn'));r.appendChild(sl('Fonction / profession du donateur','adp',PROF,''));r.appendChild(fld('Pays ou ville de résidence','adv'));r.appendChild(fld('Téléphone (facultatif)','adt','tel'));a.appendChild(r);
+var pl=el('p','msg','');r.querySelector('#aa').oninput=function(){var n=Number(this.value);pl.textContent=n>0?'En lettres : '+enLettres(n)+' francs guinéens':''};a.appendChild(pl);a.appendChild(sigPad());
+a.appendChild(bar(btn('Enregistrer','',function(){var am=Number(val('aa')),mo=val('am'),sg=S.pad?S.pad.get():'';if(!(am>0)||!val('ad')||!mo){warn('Date, montant et motif obligatoires.');return}if(!sg){warn('Signez dans le cadre avant d’enregistrer.');return}addEntry('don',{date:val('ad'),amount:am,note:mo,sig:sg,who:val('adn'),ext:JSON.stringify({d:{prof:val('adp'),ville:val('adv'),tel:val('adt')}})})})));v.appendChild(a)}
+var L=S.l.filter(function(x){return x.type==='don'}).sort(cmp).reverse(),h=el('div','card');h.appendChild(el('h2','','Historique des apports'));
+if(!L.length)h.appendChild(el('p','msg','Aucun apport enregistré.'));else h.appendChild(tbl(['Date','Donateur','Motif','Montant','En lettres','Signature'],L.map(function(x){var d=ext(x).d||{},q=[x.date,txt((x.who||'Anonyme')+(d.prof?' — '+d.prof:'')+(d.ville?' — '+d.ville:'')+(S.admin&&d.tel?' — tél. '+d.tel:'')),x.note||'',money(x.amount),enLettres(x.amount)+' francs',sigImg(x)];if(S.vd[x.id])q.cls='vd';return q}),[3]));
+h.appendChild(el('p','msg','Ces montants sont ajoutés à la caisse actuelle, mais leur historique reste ici, avec le motif.'));v.appendChild(h)}
+function datePill(d){var s=el('span','',d);s.style.cssText='background:var(--ac);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap';return s}
+function hostText(d){var k=S.ru.filter(function(z){return z.date===d})[0];return k?'chez '+mname(k.hote)+(k.lieu?' ('+k.lieu+')':''):''}
+function longDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+function reunions(v){
+if(S.owner){var a=el('div','card');a.appendChild(el('h2','','Enregistrer une réunion'));var r=el('div','row');r.appendChild(fld('Date de la réunion','rd','date',today()));var d1=el('div');d1.appendChild(el('label','','Réunion tenue chez (adhérent)'));d1.appendChild(sel('rh',S.m,null));r.appendChild(d1);r.appendChild(fld('Lieu (ville, quartier)','rl'));r.appendChild(fld('Note (facultatif)','rn'));a.appendChild(r);
+a.appendChild(bar(btn('Enregistrer la réunion','',async function(){var d=val('rd'),h=val('rh'),l=val('rl'),n=val('rn');if(!d||!h){warn('La date et l’adhérent chez qui se tient la réunion sont obligatoires.');return}if(S.ru.some(function(z){return z.date===d})){warn('Une réunion est déjà enregistrée à cette date.');return}if(await put('reunions',gid(),{date:d,hote:h,lieu:l,note:n,at:Date.now()})){S.err='';audit('Réunion enregistrée',d+' – chez '+mname(h))}})));v.appendChild(a);
+var ds={};live('in').forEach(function(o){ds[o.date]=1});var miss=Object.keys(ds).filter(function(d){return !S.ru.some(function(z){return z.date===d})}).sort();if(miss.length)v.appendChild(el('p','msg','Dates de versement sans réunion enregistrée : '+miss.join(', ')))}
+if(!S.ru.length){var e0=el('div','card');e0.appendChild(el('p','msg','Aucune réunion enregistrée pour le moment.'));v.appendChild(e0)}
+S.ru.forEach(function(k){var ps=live('in').filter(function(o){return o.date===k.date}).sort(cmp),h=el('div','card'),b=el('div');b.style.cssText='background:var(--ac);color:#fff;font-weight:800;border-radius:10px;padding:10px 12px;margin-bottom:8px';
+b.textContent='📅 Réunion du '+longDate(k.date)+' — chez '+mname(k.hote)+(k.lieu?' — '+k.lieu:'');h.appendChild(b);if(k.note)h.appendChild(el('p','msg',k.note));
+h.appendChild(el('p','msg','Personnes qui ont payé ce jour-là : '+ps.length+(S.owner?' · Total : '+money(sum(ps)):'')));
+if(ps.length)h.appendChild(tbl(S.owner?['N°','Nom','Prénom','Montant','Signature']:['N°','Nom','Prénom'],ps.map(function(o){var m=S.m.filter(function(z){return z.id===o.member})[0]||{},q=[m.num||'',m.nom||'',m.prenom||''];if(S.owner){q.push(money(o.amount));q.push(sigImg(o))}return q}),S.owner?[3]:[]));v.appendChild(h)})}
+var MOTIFS=['Maladie','Décès','Opération chirurgicale','Remise de diplôme','Assistance sociale','Manque de moyens','Frais de solidarité','Paiement de logement','Aide pour payer la cotisation du mois','Mariage','Naissance','Autre'];
+function hm(ts){return ts?new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}
+function loanBlock(id){var L=live('loan').filter(function(x){return x.member===id}).sort(function(a,b){return a.date<b.date?1:-1}),w=el('div');if(!L.length)return w;w.appendChild(el('h2','','Mon crédit'));
+L.forEach(function(x){var rp=live('rep').filter(function(o){return o.ref===x.id}).sort(cmp),paid=sum(rp),rs=x.amount-paid,run=x.amount;
+w.appendChild(el('p','msg','Crédit du '+x.date+' : '+money(x.amount)+' · à rembourser avant le '+(x.due||'—')+' · déjà payé : '+money(paid)+' · reste : '+money(rs)+(rs<=0?' · SOLDÉ':'')));
+if(rp.length)w.appendChild(tbl(['Date et heure','Montant payé','Reste après'],rp.map(function(o){run-=o.amount;return [o.date+' '+hm(o.ts),money(o.amount),money(run)]}),[1,2]));var vs=S.vi.filter(function(o){return o.loan===x.id});if(vs.length){w.appendChild(el('p','msg','Signatures des responsables sur ce crédit :'));w.appendChild(tbl(['Rôle','Nom','Date','Signature','Tampon'],vs.map(function(o){return [o.role,o.name,new Date(o.at).toLocaleDateString('fr-FR'),sigImg(o),o.stamp?stampImg():'']}),[]))}});return w}
+function socBlock(id){var w=el('div');w.appendChild(el('h2','','Cotisations pour les cas sociaux'));
+if(!S.cs.length){w.appendChild(el('p','msg','Aucun cas social pour le moment.'));return w}
+w.appendChild(tbl(['Cas social','Mon versement','Date(s)'],S.cs.map(function(k){var ps=live('soc').filter(function(o){return o.member===id&&o.ref==='S:'+k.id});return [k.titre+' ('+k.date+')',ps.length?money(sum(ps)):'Rien versé',ps.map(function(o){return o.date}).join(', ')]}),[1]));return w}
+function cas(v){var g=el('div','stats'),s=el('div','stat');s.appendChild(el('b','',money(sum(live('soc')))));s.appendChild(el('span','','Total versé pour les cas sociaux (n’entre pas dans la caisse)'));g.appendChild(s);v.appendChild(g);
+if(S.owner){var a=el('div','card');a.appendChild(el('h2','','Ouvrir un cas social'));var r=el('div','row');r.appendChild(sl('Motif du cas','ctm',MOTIFS,''));r.appendChild(fld('Autre motif (si « Autre »)','ct'));
+var bd=el('div');bd.appendChild(el('label','','Bénéficiaire (adhérent)'));bd.appendChild(sel('cb',S.m,null));r.appendChild(bd);r.appendChild(fld('Ou autre nom','cn'));r.appendChild(fld('Date','cd','date',today()));r.appendChild(fld('Note (facultatif)','cx'));a.appendChild(r);
+a.appendChild(bar(btn('Ouvrir le cas','',async function(){var tt=(val('ctm')&&val('ctm')!=='Autre')?val('ctm'):val('ct');if(!tt){warn('Choisissez ou écrivez le motif.');return}var o={titre:tt,motif:tt,ben:val('cb'),nom:val('cn'),date:val('cd'),note:val('cx'),at:Date.now()};if(await put('cases',gid(),o)){S.err='';audit('Cas social ouvert',tt)}})));v.appendChild(a);
+var c=el('div','card');c.appendChild(el('h2','','Enregistrer une cotisation pour un cas'));var r2=el('div','row'),d1=el('div');d1.appendChild(el('label','','Cas social'));var cs=el('select');cs.id='sc';var z=el('option','','— choisir —');z.value='';cs.appendChild(z);
+S.cs.forEach(function(k){var p=el('option','',k.titre+' ('+k.date+')');p.value=k.id;cs.appendChild(p)});d1.appendChild(cs);r2.appendChild(d1);r2.appendChild(sl('Ou choisir un motif (nouveau cas)','smo',MOTIFS,''));var d3=el('div');d3.appendChild(el('label','','Bénéficiaire du nouveau cas (facultatif)'));d3.appendChild(sel('sb',S.m,null));r2.appendChild(d3);
+var d2=el('div');d2.appendChild(el('label','','Adhérent qui donne'));d2.appendChild(sel('sm',S.m.filter(function(m){return m.statut!=='Retiré'}),null));r2.appendChild(d2);
+r2.appendChild(fld('Date','sd','date',today()));r2.appendChild(sl('Montant (GNF)','sp',[5000,10000,15000,20000,25000,30000,40000,50000,60000,75000,100000],'',money));r2.appendChild(fld('Ou autre montant','sf','number'));c.appendChild(r2);
+var pl=el('p','msg','');r2.querySelector('#sf').oninput=function(){var n=Number(this.value);pl.textContent=n>0?'En lettres : '+enLettres(n)+' francs guinéens':''};c.appendChild(pl);c.appendChild(sigPad());
+c.appendChild(bar(btn('Enregistrer','',async function(){var k=S.cs.filter(function(o){return o.id===val('sc')})[0],mo=val('smo'),ben=val('sb'),m=val('sm'),am=Number(val('sf'))||Number(val('sp')),dt=val('sd'),sg=S.pad?S.pad.get():'';
+if((!k&&!mo)||!m||!(am>0)||!dt){warn('Choisissez le cas (ou un motif), l’adhérent, la date et le montant.');return}if(!sg){warn('Signez dans le cadre avant d’enregistrer.');return}
+var cid,tt;if(k){cid=k.id;tt=k.titre}else{cid=gid();tt=mo+(ben?' – '+mname(ben):'');if(!(await put('cases',cid,{titre:tt,motif:mo,ben:ben,nom:'',date:dt,note:'',at:Date.now()})))return}
+await addEntry('soc',{member:m,date:dt,amount:am,note:tt,ref:'S:'+cid,sig:sg})})));v.appendChild(c)}
+if(!S.cs.length){var e0=el('div','card');e0.appendChild(el('p','msg','Aucun cas social pour le moment.'));v.appendChild(e0)}
+S.cs.forEach(function(k){var ps=live('soc').filter(function(o){return o.ref==='S:'+k.id}).sort(cmp),n={};ps.forEach(function(o){n[o.member]=1});
+var ben=k.ben?mname(k.ben):(k.nom||'—'),h=el('div','card'),b=el('div');b.style.cssText='background:var(--ac2);border-left:5px solid var(--rd);border-radius:8px;padding:8px 10px;margin-bottom:8px';
+b.appendChild(el('div','msg','Bénéficiaire (la personne assistée)'));var bn=el('b','',ben);bn.style.fontSize='1.1rem';b.appendChild(bn);h.appendChild(b);
+h.appendChild(el('h2','','Cas social : '+(k.motif||k.titre)));h.appendChild(el('p','msg','Ouvert le '+k.date+(k.note?' · '+k.note:'')));
+h.appendChild(el('p','msg','Nombre de personnes qui ont donné : '+Object.keys(n).length+' · Total collecté : '+money(sum(ps))));
+if(ps.length){h.appendChild(el('h2','','Ceux qui ont donné'));var adm=S.admin,hd=['N° adhérent','Nom','Prénom'].concat(adm?['Fonction (association)','Profession']:[]).concat(['Date de paiement']).concat(S.owner?['Montant','Signature']:[]);
+h.appendChild(tbl(hd,ps.map(function(o){var m=S.m.filter(function(z){return z.id===o.member})[0]||{},ct=S.c[o.member]||{},q=[m.num||'',(m.nom||'')+(o.member===k.ben?' (bénéficiaire)':''),m.prenom||''];if(adm){q.push(ct.fonction||'');q.push(ct.profession||'')}q.push(datePill(o.date));if(S.owner){q.push(money(o.amount));q.push(sigImg(o))}return q}),S.owner?[hd.length-2]:[]))}
+else h.appendChild(el('p','msg','Personne n’a encore donné pour ce cas.'));v.appendChild(h)});}
+function oldOf(x){var id=Object.keys(S.vd).filter(function(k){return S.vd[k].repl===x.id})[0];return id?{o:S.l.filter(function(y){return y.id===id})[0],v:S.vd[id]}:null}
+function amtCell(x){var s=el('span');s.appendChild(el('b','',money(x.amount)));var r=oldOf(x);if(r&&r.o&&Number(r.o.amount)!==Number(x.amount)){var q=el('div','msg');q.style.cssText='font-size:.75rem;white-space:nowrap';q.appendChild(document.createTextNode('ancien : '));q.appendChild(el('s','',money(r.o.amount)));s.appendChild(q)}return s}
+function corrBlock(id){var w=el('div'),V=S.l.filter(function(x){return S.vd[x.id]&&x.member===id&&x.type!=='out'}).sort(cmp);if(!V.length)return w;w.appendChild(el('h2','','Corrections de mes versements'));
+w.appendChild(tbl(['Date','Ancien montant','Nouveau montant','Motif de la modification'],V.map(function(x){var vv=S.vd[x.id],n=vv.repl?S.l.filter(function(y){return y.id===vv.repl})[0]:null;return [datePill(x.date),el('s','',money(x.amount)),n?money(n.amount):'Annulé',txt(vv.reason||'')]}),[1,2]));return w}
+function nameCell(x){var s=el('span');s.appendChild(document.createTextNode(who(x)||x.note||''));var r=oldOf(x);if(r&&r.o&&who(r.o)!==who(x)){var q=el('div','msg');q.style.cssText='font-size:.75rem;white-space:nowrap';q.appendChild(document.createTextNode('ancien nom : '));q.appendChild(el('s','',who(r.o)));s.appendChild(q)}return s}
+function recus(v){var g=el('div','stats');[['Caisse actuelle',sum(live('in'))-sum(live('out'))-sum(live('loan'))+sum(live('rep'))+sum(live('don'))],['Cotisations reçues',sum(live('in'))]].forEach(function(a){var s=el('div','stat');s.appendChild(el('b','',money(a[1])));s.appendChild(el('span','',a[0]));g.appendChild(s)});v.appendChild(g);
+var L=S.l.filter(function(x){return !S.vd[x.id]}).sort(cmp).reverse(),M=L.filter(function(x){return x.type!=='soc'}),C=L.filter(function(x){return x.type==='soc'});
+var c=el('div','card');c.appendChild(el('h2','','Reçus – cotisations et autres opérations'));
+if(!M.length)c.appendChild(el('p','msg','Aucune opération.'));else c.appendChild(tbl(['Date','Opération','Donateur / personne','Montant','En lettres','Signature'],M.map(function(x){return [x.date,TL[x.type],nameCell(x),amtCell(x),enLettres(x.amount)+' francs',sigImg(x)]}),[3]));
+c.appendChild(el('p','msg','Lecture seule : rien ne peut être modifié ici.'));v.appendChild(c);
+var d=el('div','card');d.appendChild(el('h2','','Reçus – cas sociaux (à part des cotisations)'));
+if(!C.length)d.appendChild(el('p','msg','Aucun versement pour un cas social.'));else d.appendChild(tbl(['Date','Nature du cas','Bénéficiaire','N° donateur','Donateur (nom et prénom)','Montant','En lettres','Signature'],C.map(function(x){var k=S.cs.filter(function(c){return 'S:'+c.id===x.ref})[0];return [datePill(x.date),k?(k.motif||k.titre):x.note,k?(k.ben?mname(k.ben):(k.nom||'—')):'',(S.m.filter(function(z){return z.id===x.member})[0]||{}).num||'',nameCell(x),amtCell(x),enLettres(x.amount)+' francs',sigImg(x)]}),[5]));v.appendChild(d);
+var V=S.l.filter(function(x){return S.vd[x.id]}).sort(cmp).reverse(),e=el('div','card');e.appendChild(el('h2','','Corrections et annulations'));
+if(!V.length)e.appendChild(el('p','msg','Aucune correction.'));else e.appendChild(tbl(['Date','Opération','Personne','Montant barré','Motif','Annulé le'],V.map(function(x){var w=S.vd[x.id];return [x.date,x.type==='soc'?'Cas social':TL[x.type],who(x)||x.note||'',el('s','',money(x.amount)),txt(w.reason||''),w.at?new Date(w.at).toLocaleDateString('fr-FR'):'']}),[3]));
+e.appendChild(el('p','msg','Les montants barrés et leurs motifs restent toujours visibles ici.'));v.appendChild(e)}
+function credits(v){
+if(S.rp){var q=S.l.filter(function(o){return o.id===S.rp})[0];if(q){var rs0=q.amount-sum(live('rep').filter(function(o){return o.ref===q.id})),z=el('div','card');
+z.appendChild(el('h2','','Remboursement – '+who(q)));z.appendChild(el('p','msg','Reste à payer : '+money(rs0)));
+var r0=el('div','row');r0.appendChild(fld('Date','rd','date',today()));r0.appendChild(fld('Montant (GNF)','ra','number',String(rs0)));z.appendChild(r0);
+z.appendChild(bar(btn('Enregistrer le remboursement','',async function(){var am=Number(val('ra'));if(!(am>0)||am>rs0||!val('rd')){warn('Montant invalide (maximum : '+money(rs0)+').');return}await addEntry('rep',{member:q.member,who:q.who,ref:q.id,date:val('rd'),amount:am});S.rp=null;render()}),btn('Retour','g',function(){S.rp=null;render()})));v.appendChild(z)}}
+var a=el('div','card');a.appendChild(el('h2','','Accorder un crédit'));var r=el('div','row'),d=el('div');d.appendChild(el('label','','Adhérent (ou écrire un autre nom)'));d.appendChild(sel('lm',S.m,null));r.appendChild(d);
+r.appendChild(fld('Autre nom (si non adhérent)','lw'));r.appendChild(fld('Date du crédit','ld','date',today()));r.appendChild(fld('Montant (GNF)','la','number'));r.appendChild(fld('Remboursement prévu le','lu','date'));r.appendChild(fld('Note','ln'));var gd=el('div');gd.appendChild(el('label','','Garant (adhérent)'));gd.appendChild(sel('lg',S.m,null));r.appendChild(gd);r.appendChild(fld('Emprunteur non adhérent : téléphone','lbt','tel'));r.appendChild(sl('Emprunteur non adhérent : profession','lbp',PROF,''));r.appendChild(fld('Emprunteur non adhérent : ville','lbv'));r.appendChild(fld('Garant non adhérent : nom','lgn'));r.appendChild(fld('Garant non adhérent : téléphone','lgt','tel'));r.appendChild(sl('Garant non adhérent : profession','lgp',PROF,''));r.appendChild(fld('Garant non adhérent : ville','lgv'));a.appendChild(r);
+a.appendChild(bar(btn('Enregistrer le crédit','',function(){var am=Number(val('la')),m=val('lm'),w=val('lw');if((!m&&!w)||!(am>0)||!val('ld')){warn('Emprunteur, date et montant obligatoires.');return}addEntry('loan',{member:m,who:m?'':w,date:val('ld'),amount:am,due:val('lu'),note:val('ln'),ref:val('lg')?'G:'+val('lg'):'',ext:JSON.stringify({b:{tel:val('lbt'),prof:val('lbp'),ville:val('lbv')},g:{nom:val('lgn'),tel:val('lgt'),prof:val('lgp'),ville:val('lgv')}})})})));v.appendChild(a);
+var L=live('loan').sort(function(a,b){return a.date<b.date?1:-1}),rows=[],tot=0;
+L.forEach(function(x){var rp=live('rep').filter(function(o){return o.ref===x.id}).sort(function(a,b){return a.date<b.date?-1:1}),rs=x.amount-sum(rp),st=rs<=0?'Soldé':(x.due&&x.due<today()?'En retard':'En cours');tot+=rs;
+var b=rs>0?btn('Rembourser','g',function(){S.rp=x.id;S.err='';render();window.scrollTo(0,0)}):'';
+rows.push([x.date,txt('Emprunteur : '+borr(x)+' | Garant : '+gar(x)),money(x.amount),x.due||'—',money(sum(rp)),money(rs),st,b]);
+var run=x.amount;rp.forEach(function(o){run-=o.amount;var q=['↳ '+o.date+' '+hm(o.ts),'Tranche payée','','',money(o.amount),money(run),'',''];q.cls='s2';rows.push(q)})});
+var h=el('div','card');h.appendChild(el('h2','','Crédits ('+L.length+') – reste à recevoir : '+money(tot)));
+if(rows.length)h.appendChild(tbl(['Date','Emprunteur','Montant du crédit','Échéance','Remboursé','Reste à payer','Statut',''],rows,[2,4,5]));else h.appendChild(el('p','msg','Aucun crédit enregistré.'));
+h.appendChild(el('p','msg','Rien n’est jamais effacé. Une erreur se corrige depuis l’onglet Saisie (Annuler), avec un motif.'));v.appendChild(h)}
+var TABS=[['home','Accueil'],['day','Journalier'],['month','Mensuel'],['year','Annuel'],['apports','Apports'],['reunions','Réunions'],['cas','Cas sociaux'],['saisie','Saisie',2],['credits','Crédits',2],['visas','Visas',1],['recus','Reçus',3],['annuaire','Annuaire',1],['audit','Audit',1],['aide','Aide']];
+function bioOK(){return !!(window.PublicKeyCredential&&navigator.credentials)}
+async function bioOn(){try{var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ADBEF'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'adbef',displayName:'ADBEF'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});LS.s('adbef_bio',btoa(String.fromCharCode.apply(null,new Uint8Array(c.rawId))));return true}catch(e){G.bioErr=(e&&e.name)||'inconnue';return false}}
+async function bioGo(){try{var id=Uint8Array.from(atob(LS.g('adbef_bio')),function(c){return c.charCodeAt(0)});var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:id}],userVerification:'required',timeout:60000}});return !!a}catch(e){G.bioErr=(e&&e.name)||'inconnue';return false}}
+function gate(v){document.getElementById('tabs').textContent='';var sv=document.querySelector('.hd svg');if(sv){sv.style.width=sv.style.height='92px'}var w=el('div','pin');
+if(G.forgot){w.appendChild(el('h2','','Code secret oublié'));w.appendChild(el('p','msg','Si ce téléphone est le vôtre, créez un nouveau code secret maintenant. Sinon, ne le faites pas et appelez le secrétaire général : 628 91 38 56.'));var fb=el('div','bar');fb.style.flexDirection='column';fb.appendChild(btn('Créer un nouveau code','',function(){LS.d('adbef_pin');LS.d('adbef_bio');G.forgot=false;G.buf='';G.msg='';G.mode='create';render()}));fb.appendChild(btn('Retour','g',function(){G.forgot=false;render()}));w.appendChild(fb);v.appendChild(w);return}
+w.appendChild(el('h2','',G.mode==='create'?'Créez votre code secret (4 chiffres)':G.mode==='confirm'?'Confirmez votre code secret':'Entrez votre code secret'));
+w.appendChild(el('div','dots',G.buf.split('').map(function(){return '●'}).join('')||'\u00a0'));
+if(G.msg)w.appendChild(el('p','msg er',G.msg));
+var p=el('div','pad');['1','2','3','4','5','6','7','8','9','X','0','OK'].forEach(function(k){var b=el('button',k==='OK'?'ok':k==='X'?'x':'',k);b.onclick=function(){key(k)};p.appendChild(b)});w.appendChild(p);
+if(G.mode==='enter'&&LS.g('adbef_bio')&&bioOK()){w.appendChild(bar(btn('Déverrouiller par empreinte ou visage','g',async function(){if(await bioGo()){S.unl=true}else{G.msg='Empreinte non reconnue ou indisponible (raison : '+(G.bioErr||'?')+'). Tapez votre code.'}render()})))}
+if(G.mode==='enter'){w.appendChild(bar(btn('Code secret oublié','g',function(){G.forgot=!G.forgot;render()})));
+if(G.forgot){var f=el('div','card');f.style.marginTop='12px';f.appendChild(el('p','msg','Sur ce téléphone, vous pouvez créer un nouveau code. Si ce n’est pas votre téléphone, ne le faites pas et appelez le secrétaire général : 628 91 38 56.'));
+f.appendChild(bar(btn('Créer un nouveau code','',function(){LS.d('adbef_pin');LS.d('adbef_bio');G.forgot=false;G.buf='';G.msg='';G.mode='create';render()})));w.appendChild(f)}}
+v.appendChild(w)}
+async function key(k){if(k==='X'){G.buf='';G.msg=''}else if(k==='OK'){
+if(G.buf.length<4){G.msg='Le code doit avoir 4 chiffres.'}
+else if(G.mode==='create'){G.first=G.buf;G.buf='';G.mode='confirm';G.msg=''}
+else if(G.mode==='confirm'){if(G.buf===G.first){LS.s('adbef_pin',await sha('adbef|'+G.buf));S.unl=true}else{G.msg='Les deux codes sont différents. Recommencez.';G.mode='create'}G.buf=''}
+else{if(await sha('adbef|'+G.buf)===LS.g('adbef_pin'))S.unl=true;else{G.fail++;G.msg='Code incorrect.'+(G.fail>=3?' Touchez « Code secret oublié » si besoin.':'')}G.buf=''}}
+else if(G.buf.length<4)G.buf+=k;render()}
+var VIL=['Conakry','Conakry (Kaloum)','Conakry (Dixinn)','Conakry (Matam)','Conakry (Ratoma)','Conakry (Matoto)','Boké','Boffa','Fria','Gaoual','Koundara','Kindia','Coyah','Dubréka','Forécariah','Télimélé','Mamou','Dalaba','Pita','Labé','Koubia','Lélouma','Mali','Tougé','Faranah','Dabola','Dinguiraye','Kissidougou','Kankan','Kérouané','Kouroussa','Mandiana','Siguiri','N’Zérékoré','Beyla','Guéckédou','Lola','Macenta','Yomou','Kamsar','Sangarédi'];
+var SP={'Koundara':'Wendou M’bour|Guingan|Kamaby|Koundara-Centre|Sambailo|Sareboido|Termesse|Youkounkoun','Conakry':'Dixinn|Kaloum|Matam|Matoto|Ratoma','Dabola':'Kassa|Arfamoussaya|Banko|Bissikrima|Dabola-centre|Dogomet|Kankama|Kindoye|Konindou|N’Dema','Dinguiraye':'Banora|Dialakoro|Diatifere|Dinguiraye-centre|Gagnakali|Kalinko|Lansanya|Selouma','Faranah':'Ballaya|Bambaya|Bantoun|Banian|Beindou|Dantiliy|Faranah-centre|Gnaleah|Heremakonon|Kobikoro|Maréla|Passayah|Sandeniah|Songoyah|Tindo|Tiro','Kissidougou':'Albadariah|Banama|Bardou|Beindou|Fermesadou|Firawa Yomadou|Gbangbadou|Kissidougou Centre|Koundiatou|Manfran|Sangardo|Yende-Millimou|Yombiro','Kankan':'Balandougou|Bate-Nafadji|Boula|Gberedou-Baranama|Kankan-centre|Karifamoriyah|Koumban|Mamouroudou|Missamana|Moribayah|Sabadou-Baranama|Tinti-Oulen|Tokounou','Kérouané':'Banankoro|Damaro|Kérouané centre|Komodou|Kounsankoro|Linko|Sibiribaro|Soromaya','Kouroussa':'Babila|Balato|Banfele|Baro|Cissela|Douako|Doura|Kiniero|Komola-Koura|Koumana|Kouroussa centre|Sanguiana','Mandiana':'Balandougouba|Dialakoro|Faralako|Kantoumanina|Kinieran|Kondianakoro|Koundian|Mandiana-centre|Morodou|Niantania|Saladou|Sansando','Siguiri':'Bankon|Doko|Franwalia|Kiniebakoura|Kintinian|Malea|Naboun|Niagassola|Niandankoro|Norassoba|Nounkounkan|Siguiri-centre|Siguirini','Coyah':'Coyah centre|Kouriya|Maneah|Wonkifong','Dubréka':'Badi|Dubreka-centre|Falessade|Khorira|Ouassou|Tanene|Tondon','Forécariah':'Alassoya|Benty|Farmoriah|Forecareah Centre|Kaback|Kakossa|Kallia|Maferenya|Moussaya|Sikhourou','Kindia':'Bangouyah|Damankanyah|Friguiagbe|Kindia centre|Kolente|Lynsan|Madina Oula|Mambiya|Molota|Samayah|Sougueta','Télimélé':'Bourouwal|Daramagnaky|Gougoudje|Koba|Kollet|Konsotamy|Missira|Santou|Sarekaly|Sinta|Sogolon|Tarihoye|Telimele centre|Thionthian','Koubia':'Fafaya|Gadha Woundou|Koubia centre|Matakaou|Missira|Pilimini','Labé':'Dalein|Daralabe|Diari|Dionfo|Garambe|Hafia|Kaalan|Kouramangui|Labé centre|Noussy|Popodara|Sannoun|Taranbaly|Tountouroun','Lélouma':'Balaya|Djountou|Herico|Korbe|Lafou|Lelouma centre|Linsansaran|Manda|Parawol|Sagale|Tyanguel-Bori','Mali':'Balaki|Donghol Sigon|Dougountouny|Fougou|Gayah|Hidayatou|Lebekere|Madina Wora|Mali centre|Salambande|Telire|Touba|Yembereng','Tougé':'Fatako|Fello Koundoua|Kansangui|Kolangui|Kollet|Konah|Kouratongo|Koyin|Tangaly|Tougue centre','Dalaba':'Bodié|Dalaba centre|Ditinn|Kaalan|Kankalabe|Kebali|Koba|Mafara|Mitty|Mombeyah','Mamou':'Bouliwel|Dounet|Gongoret|Kegneko|Konkoure|Mamou centre|Nyagara|Oure Kaba|Poredaka|Saramoussaya|Soyah|Teguereya|Timbo|Tolo','Pita':'Bantignel|Bourouwal Tappe|Dongol Touma|Gongore|Ley-Miro|Maci|Ninguelande|Pita centre|Sangareah|Sintaly|Timbi-Madina|Timbi-Touny','Beyla':'Beyla centre|Boola|Diarraguerela|Diassadou|Fouala|Gbackédou|Gbéssoba|Karala|Koumandou|Mousadou|Nionsomoridou|Samana|Sinko|Sokourala','Guéckédou':'Bolodou|Fangamadou|Guéckédou centre|Guéndembou|Kassadou|Koundou|Nongoa|Ouendé Kénéma|Tékoulo|Terméssadou Djibo','Lola':'Bossou|Foumbadou|Gama Berema|Guéassou|Kokota|Laine|Lola centre|N’Zoo|Tounkarata','Macenta':'Balizia|Binikala|Bofossou|Daro|Fassankoni|Kouankan|Koyama|Macenta centre|N’Zébéla|Orémaï|Panziazou|Semgbédou|Sérédou|Vaserédou|Watanka','N’Zérékoré':'Bounouma|Gouécké|Kobéla|Koropara|Koulé|N’Zérékoré centre|Palé|Samoé|Soulouma|Womey|Yalenzou','Yomou':'Banié|Bheta|Bignamou|Bowé|Diécké|Péla|Yomou centre'};
+Object.keys(SP).forEach(function(p){SP[p].split('|').forEach(function(s){VIL.push(s+' ('+p+')')})});
+VIL.push('Forofogniè – district de Dongouéta – Banié (Yomou)');
+function vlist(){var d=$('villes');if(!d){d=document.createElement('datalist');d.id='villes';document.body.appendChild(d)}var s={};VIL.forEach(function(x){s[x]=1});Object.keys(S.c).forEach(function(k){var x=(S.c[k]||{}).ville;if(x)s[x]=1});var ks=Object.keys(s).sort();if(d.getAttribute('data-n')!==String(ks.length)){d.textContent='';ks.forEach(function(x){var o=document.createElement('option');o.value=x;d.appendChild(o)});d.setAttribute('data-n',String(ks.length))}}
+var HELP={home:'Cet onglet montre l’argent de toute l’association : cotisations reçues, dépenses, crédits en cours, apports et la caisse actuelle. En dessous, vous voyez la page d’un adhérent : ce qu’il doit payer, ce qu’il a payé mois par mois et par an, et chaque versement avec sa signature.',day:'Cet onglet montre, pour chaque jour, ce qui est entré, ce qui est sorti et le solde. Seul le secrétaire général voit le détail de chaque opération.',month:'Cet onglet montre le même total, mois par mois : entrées, sorties et solde de chaque mois.',year:'Cet onglet montre le même total, année par année. Il sert à voir comment l’association avance d’une année à l’autre.',apports:'Les apports sont les sommes versées au compte qui ne sont pas des cotisations (dons, aides). Chaque ligne garde le donateur, le motif et la signature. Ces sommes sont comptées dans la caisse actuelle. Seul le secrétaire général peut en ajouter.',saisie:'C’est ici que le secrétaire général enregistre l’argent. Cotisation : choisissez l’adhérent, le type (mensuelle ou annuelle), le mois ou l’année, le montant, puis signez. Dépense : date, montant et motif. Pour corriger une erreur, touchez Modifier à côté de l’opération : changez le montant ou le nom, écrivez le motif et signez. Seule la valeur changée est barrée, et elle reste visible avec le motif. Rien n’est jamais effacé.',credits:'Cet onglet sert à accorder un crédit à un adhérent ou à une autre personne, avec un garant. Ensuite, chaque remboursement s’enregistre avec le bouton Rembourser. Le statut passe de En cours à Soldé, ou En retard si la date prévue est dépassée.',visas:'Cet onglet montre les crédits à signer. Chaque responsable (secrétaire général, trésorier, vice-président, président) signe avec son téléphone, une seule fois par crédit. Le tampon est réservé au président.',recus:'Cet onglet liste tout ce qui a été enregistré, avec le montant en chiffres et en lettres, pour comparer avec votre cahier. Vous ne pouvez rien modifier ici.',annuaire:'C’est la liste de tous les adhérents. Ajoutez-en un, ou plusieurs d’un coup, avec fonction, profession, ville, téléphone et montants à payer. Un code personnel de 6 chiffres est créé pour chacun : donnez-le-lui en privé. Utilisez Modifier pour corriger une fiche et la recherche pour trouver quelqu’un.',audit:'Cet onglet vérifie que personne n’a modifié l’historique après coup, garde la trace des actions et permet d’exporter l’historique en fichier à conserver.',reunions:'Les réunions mensuelles : pour chaque date, vous voyez chez qui la réunion s’est tenue, le lieu et la liste de ceux qui ont payé ce jour-là. Cela évite les disputes sur qui était présent. Seul le secrétaire général enregistre les réunions et voit les montants.',cas:'Les cas sociaux sont des cotisations volontaires pour aider quelqu’un : maladie, décès, diplôme, logement… Le montant est libre. Chaque cas montre la personne assistée (bénéficiaire), le nombre de personnes qui ont donné et leurs noms, du premier au dernier. Les montants individuels ne sont vus que par le secrétaire général. Cet argent n’entre pas dans la caisse. Sur sa page, chaque adhérent voit ce qu’il a versé, ou « Rien versé ».',aide:'Cet onglet explique comment installer l’application sur l’écran, activer l’empreinte et qui contacter.'};
+function helpBox(t){if(!HELP[t])return null;var d=el('details','hp');d.open=!S.hp[t];d.ontoggle=function(){S.hp[t]=!d.open};d.appendChild(el('summary','','ℹ️ À quoi sert cet onglet ?'));d.appendChild(el('p','',HELP[t]));return d}
+function render(){vlist();var v=$('view');v.textContent='';
+if(!S.unl){G.mode=G.mode||(LS.g('adbef_pin')?'enter':'create');gate(v);return}
+var sv=document.querySelector('.hd svg');if(sv){sv.style.width=sv.style.height=''}var t=$('tabs');t.textContent='';TABS.forEach(function(x){if((x[2]===1&&!S.admin)||(x[2]===2&&!S.owner)||(x[2]===3&&!(S.owner||(S.me&&S.me===S.cfg.tresorier))))return;t.appendChild(btn(x[1],S.tab===x[0]?'on':'',function(){if(S.tab===x[0]){S.hp[x[0]]=!S.hp[x[0]]}else{S.tab=x[0]}S.err='';S.info='';render()}))});
+if(!S.ok){v.appendChild(el('p','msg','Connexion indisponible. Vérifiez internet.'));return}
+var wb=el('p','msg er',S.err||'');wb.id='wb';v.appendChild(wb);if(S.info)v.appendChild(el('p','msg',S.info));var hb2=helpBox(S.tab);if(hb2)v.appendChild(hb2);
+var T=S.tab;if(T==='home')home(v);else if(T==='day')period(v,10,S.owner);else if(T==='month')period(v,7,false);else if(T==='year')period(v,4,false);
+else if(T==='saisie'&&S.owner)saisie(v);else if(T==='credits'&&S.owner)credits(v);else if(T==='recus'&&(S.owner||(S.me&&S.me===S.cfg.tresorier)))recus(v);else if(T==='annuaire'&&S.admin)annuaire(v);else if(T==='audit'&&S.admin)auditTab(v);else if(T==='visas'&&S.admin)visas(v);else if(T==='apports')apports(v);else if(T==='cas')cas(v);else if(T==='reunions')reunions(v);else if(T==='aide')aide(v)}
+function watch(c,fn){S.col[c].onSnapshot(function(s){fn(s.docs.map(function(d){var x=Object.assign({},d.data());x.id=d.id;return x}));render()},function(){})}
+G.mode=LS.g('adbef_pin')?'enter':'create';render();
+
+(async function(){try{var db=await claude.use('db'),user=await claude.use('user');if(!db)return;S.ok=true;
+['members','contacts','ledger','voids','audit','links','settings','visas','cases','reunions','roles'].forEach(function(n){S.col[n]=db.collection(n)});
+if(user){S.owner=!!(await user.isOwner());S.admin=S.owner||!!(await user.canEdit());try{S.uid=await user.id();S.name=((await user.me())||{}).name||''}catch(e){}}
+watch('members',function(a){S.m=a.map(function(x){x.num=x.num||'';x.nom=x.nom||'';x.prenom=x.prenom||'';return x}).sort(function(a,b){var A=a.id.indexOf('adm')===0,B=b.id.indexOf('adm')===0;if(A!==B)return A?-1:1;return String(a.num).localeCompare(String(b.num),'fr',{numeric:true})})});
+watch('ledger',function(a){S.l=a.filter(function(x){return x.date&&x.type})});
+watch('voids',function(a){S.vd={};a.forEach(function(x){S.vd[x.id]=x})});watch('cases',function(a){S.cs=a.sort(function(x,y){return (x.at||0)-(y.at||0)})});
+if(S.admin){watch('contacts',function(a){S.c={};a.forEach(function(x){S.c[x.id]=x})});watch('audit',function(a){S.au=a})}
+watch('visas',function(a){S.vi=a});if(S.owner)watch('roles',function(a){S.rl=a});watch('reunions',function(a){S.ru=a.sort(function(x,y){return x.date<y.date?1:-1})});
+if(S.uid&&!S.owner)S.col.links.doc(S.uid).onSnapshot(function(s){S.me=s.exists?(s.data().member||null):null;render()},function(){});
+S.col.settings.doc('cfg').onSnapshot(function(s){S.cfg=s.exists?s.data():{};render()},function(){});render()}catch(e){render()}})();
+})();
+</script>
+
+<script>window.FIREBASE_CONFIG={apiKey:"AIzaSyDHG-KY-0roNvjia3JfEfSKx7tLZ0DrqkE",authDomain:"adbef-gestion-associatio-f286f.firebaseapp.com",projectId:"adbef-gestion-associatio-f286f",storageBucket:"adbef-gestion-associatio-f286f.firebasestorage.app",messagingSenderId:"531958359675",appId:"1:531958359675:web:34ba02e330254b1fcc64de"};</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,updatePassword,initializeAuth,inMemoryPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+const gate=$('fbgate'),msg=$('fbmsg'),btn=$('fbbtn');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const cfg=window.FIREBASE_CONFIG;
+if(!cfg||/COLLEZ|VOTRE/.test(cfg.apiKey+cfg.projectId)){msg.textContent='Configuration Firebase manquante : le fichier doit contenir vos codes Firebase (voir le guide).'}
+else{
+const app=initializeApp(cfg),auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+let role='member';
+const clean=o=>JSON.parse(JSON.stringify(o));
+const quick=p=>Promise.race([p,new Promise(r=>setTimeout(r,4000))]);
+function col(name){return {
+ doc:id=>({
+  set:async d=>{await quick(setDoc(doc(db,name,id),clean(d)))},
+  delete:async()=>{await quick(deleteDoc(doc(db,name,id)))},
+  onSnapshot:(cb,err)=>onSnapshot(doc(db,name,id),s=>cb({exists:s.exists(),data:()=>s.data()}),err||(()=>{}))}),
+ onSnapshot:(cb,err)=>onSnapshot(collection(db,name),s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err||(()=>{}))}}
+window.__fbSignOut=()=>signOut(auth);
+window.__fbUse=async function(n){
+ if(n==='db')return {collection:col};
+ if(n==='user')return {canEdit:async()=>role==='owner'||role==='admin',isOwner:async()=>role==='owner',id:async()=>auth.currentUser.uid,me:async()=>({name:auth.currentUser.displayName||''})};
+ if(n==='downloads')return {save:async function(o){const b=new Blob([o.data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename||'export.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};
+ return null};
+
+const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^0+/,'');
+const mail=(k,v)=>'m'+k+'-'+v+'@adbef.invalid';
+const h=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e};
+const gnf=n=>(Number(n)||0).toLocaleString('fr-FR')+' GNF';
+const panel=()=>{const d=h('div',null,document.body);d.style.cssText='position:fixed;inset:0;z-index:10000;background:var(--bg);overflow:auto;padding:16px';return d};
+$('ago').onclick=async()=>{const k=slug($('an').value),c=$('ac').value.trim();if(!k||c.length<6){msg.textContent='Écrivez votre numéro et votre code (6 chiffres au moins).';return}msg.textContent='Connexion…';
+ try{const d=await getDoc(doc(db,'login',k));await signInWithEmailAndPassword(auth,mail(k,d.exists()?d.data().v:1),c)}catch(e){msg.textContent='Numéro ou code incorrect, ou pas de connexion.'}};
+async function member(u){
+ const acc=await getDoc(doc(db,'comptes',u.uid));if(!acc.exists()){await signOut(auth);msg.textContent='Cet accès n’est plus valable. Voyez le secrétaire général.';return}
+ const p=panel(),mid=acc.data().member;gate.style.display='none';
+ const out=()=>{h('button','Se déconnecter',p).onclick=()=>signOut(auth).then(()=>location.reload())};
+ const key='adbef_m4_'+u.uid,mark=async c=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.uid+c)))).join('.');
+ await new Promise(ok=>{const saved=localStorage.getItem(key);let n=0;
+  const t=h('h2',saved?'Votre code secret (4 chiffres)':'Créez votre code secret (4 chiffres)',p),x=h('input',null,p),y=saved?null:h('input',null,p),m=h('p',saved?'':'Ne le donnez à personne.',p);
+  for(const i of [x,y])if(i){i.type='password';i.inputMode='numeric';i.maxLength=4;i.style.marginBottom='8px'}
+  x.placeholder='Code à 4 chiffres';if(y)y.placeholder='Répétez le code';
+  const go=h('button',saved?'Ouvrir':'Enregistrer',p),f=h('button','Code oublié',p);f.style.marginLeft='8px';
+  const reset=()=>{localStorage.removeItem(key);signOut(auth).then(()=>location.reload())};f.onclick=reset;
+  go.onclick=async()=>{if(!/^\d{4}$/.test(x.value)||(y&&x.value!==y.value)){m.textContent=y?'Écrivez deux fois les mêmes 4 chiffres.':'4 chiffres.';return}
+   const v=await mark(x.value);if(saved&&v!==saved){if(++n>=5)return reset();m.textContent='Code incorrect.';x.value='';return}
+   if(!saved)localStorage.setItem(key,v);p.replaceChildren();ok()}});
+ try{const me=(await getDoc(doc(db,'members',mid))).data()||{},cs=await getDoc(doc(db,'public','caisse'));
+  const l=(await getDocs(query(collection(db,'ledger'),where('member','==',mid)))).docs;
+  const v=await Promise.all(l.map(d=>getDoc(doc(db,'voids',d.id))));
+  h('h2',(me.nom||'')+' '+(me.prenom||''),p);h('p','Caisse de l’association : '+(cs.exists()?gnf(cs.data().total):'pas encore publiée'),p);
+  const T={in:'Cotisation',loan:'Crédit accordé',rep:'Remboursement',don:'Apport',soc:'Cas social',out:'Dépense'};
+  const r=l.filter((d,i)=>!v[i].exists()).map(d=>d.data()).sort((a,b)=>a.date<b.date?1:-1);
+  if(!r.length)h('p','Aucune opération pour le moment.',p);
+  for(const x of r){const c=h('div',null,p);c.className='card';c.textContent=x.date+' · '+(T[x.type]||x.type)+' · '+gnf(x.amount)}
+ }catch(e){h('p','Chargement impossible. Vérifiez la connexion.',p)}
+ out()}
+async function owner(){
+ let L=null,V=null;const pub=()=>{if(!L||!V)return;const t=L.filter(d=>!V.has(d.id)).reduce((s,d)=>{const x=d.data(),n=Number(x.amount)||0;return s+(['in','rep','don'].includes(x.type)?n:['out','loan'].includes(x.type)?-n:0)},0);setDoc(doc(db,'public','caisse'),{total:t})};
+ onSnapshot(collection(db,'ledger'),s=>{L=s.docs;pub()});onSnapshot(collection(db,'voids'),s=>{V=new Set(s.docs.map(d=>d.id));pub()});
+ const app2=initializeApp(cfg,'createur'),a2=initializeAuth(app2,{persistence:inMemoryPersistence});
+ const o=h('button','Accès adhérents',document.body);o.style.cssText='position:fixed;right:12px;bottom:12px;z-index:50';
+ o.onclick=async()=>{const p=panel();h('button','Fermer',p).onclick=()=>p.remove();h('h2','Accès adhérents',p);
+  const ms=(await getDocs(collection(db,'members'))).docs.sort((a,b)=>String(a.data().num).localeCompare(String(b.data().num),'fr',{numeric:true}));
+  for(const d of ms){const x=d.data(),k=slug(x.num),c=h('div',(x.num||'sans numéro')+' · '+(x.nom||'')+' '+(x.prenom||''),p);c.className='card';if(!k)continue;
+   const b=h('button','Créer l’accès',c);b.style.marginLeft='8px';
+   b.onclick=async()=>{b.disabled=true;try{const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+     const cur=await getDoc(doc(db,'login',k));let v=cur.exists()?cur.data().v:0,cred=null;
+     for(let i=0;i<5&&!cred;i++){v++;try{cred=await createUserWithEmailAndPassword(a2,mail(k,v),code)}catch(e){if(e.code!=='auth/email-already-in-use')throw e}}
+     const old=await getDocs(query(collection(db,'comptes'),where('member','==',d.id)));for(const q of old.docs)await deleteDoc(q.ref);
+     await setDoc(doc(db,'comptes',cred.user.uid),{member:d.id,change:true});await setDoc(doc(db,'login',k),{v});await signOut(a2);
+     h('p','Numéro : '+x.num+' — Premier code : '+code+' (notez-le maintenant)',c)}catch(e){b.disabled=false;h('p','Échec : '+(e.code||e.message),c)}}}}}
+btn.onclick=async()=>{msg.textContent='Connexion…';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg.textContent='Connexion impossible : '+(e.code||e.message)+'. Réessayez.'}};
+onAuthStateChanged(auth,async u=>{
+ if(!u){gate.style.display='flex';msg.textContent='Connectez-vous avec votre compte Google pour continuer.';btn.style.display='block';$('adh').style.display='block';return}
+ if((u.email||'').endsWith('@adbef.invalid')){try{await member(u)}catch(e){msg.textContent='Chargement impossible.'}return}
+ const em=(u.email||'').toLowerCase(),ck='adbef_role_'+u.uid;
+ try{const s=await getDoc(doc(db,'roles',em));role=s.exists()?(s.data().role||'member'):'member';try{localStorage.setItem(ck,role)}catch(e){}}
+ catch(e){let c=null;try{c=localStorage.getItem(ck)}catch(x){}role=c||'member'}
+ if(role!=='owner'&&role!=='admin'){await signOut(auth);msg.textContent='Réservé aux responsables. Adhérents : utilisez numéro et code.';return}
+ gate.style.display='none';window.__fbResolve();if(role==='owner')owner()});
+}
+</script>
+</body>
+</html>
